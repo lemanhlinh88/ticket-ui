@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { SharedModule } from '../shared/shared.module';
 import { EventCardComponent } from './event-card/event-card.component';
@@ -13,6 +14,6 @@ import { EventsRoutingModule } from './events-routing.module';
  */
 @NgModule({
   declarations: [EventListComponent, EventCardComponent, EventDetailsComponent],
-  imports: [CommonModule, SharedModule, EventsRoutingModule]
+  imports: [CommonModule, FormsModule, SharedModule, EventsRoutingModule]
 })
 export class EventsModule { }

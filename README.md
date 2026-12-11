@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Mở http://localhost:8125. Mọi request `/api/...` được chuyển sang backend `http://localhost:5080` (xem `proxy.conf.js`), nên cần chạy ticket-api cùng lúc khi tới bước F3.
+Mở http://localhost:8125. Mọi request `/api/...` được chuyển sang backend `http://localhost:5180` (xem `proxy.conf.js`), nên cần chạy ticket-api cùng lúc khi tới bước F3.
 
 Build và test:
 

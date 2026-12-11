@@ -1,20 +1,33 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { SharedModule } from '../../shared/shared.module';
 import { EventCardComponent } from '../event-card/event-card.component';
 import { EventDetailsComponent } from '../event-details/event-details.component';
-import { SAMPLE_EVENTS } from '../sample-events';
-import { EventListComponent } from './event-list.component';
+import { EventService } from '../event.service';
+import { TicketEvent } from '../ticket-event.model';
+import { EventListComponent, SEARCH_DEBOUNCE_MS } from './event-list.component';
+
+const EVENTS: TicketEvent[] = [
+  { id: 'event-1', name: 'Đêm nhạc thử', startsAt: '2027-01-15T19:30:00', venue: 'Nhà hát Lớn', price: 800000 },
+  { id: 'event-2', name: 'Hội thảo thử', startsAt: '2027-02-20T08:30:00', venue: 'Trung tâm Hội nghị', price: 0 }
+];
 
 describe('EventListComponent', () => {
   let fixture: ComponentFixture<EventListComponent>;
   let element: HTMLElement;
+  let eventService: jasmine.SpyObj<EventService>;
 
   beforeEach(async () => {
     spyOn(console, 'log');
+    eventService = jasmine.createSpyObj<EventService>('EventService', ['getEvents']);
+    eventService.getEvents.and.returnValue(of(EVENTS));
+
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
-      declarations: [EventListComponent, EventCardComponent, EventDetailsComponent]
+      imports: [SharedModule, FormsModule],
+      declarations: [EventListComponent, EventCardComponent, EventDetailsComponent],
+      providers: [{ provide: EventService, useValue: eventService }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventListComponent);
@@ -30,6 +43,12 @@ describe('EventListComponent', () => {
     fixture.detectChanges();
   }
 
+  function typeSearch(text: string): void {
+    const input = element.querySelector<HTMLInputElement>('.event-list__search input')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+  }
+
   function findModalButton(label: string): HTMLButtonElement {
     const buttons = Array.from(element.querySelectorAll<HTMLButtonElement>('app-modal button'));
     const match = buttons.find(button => button.textContent?.trim() === label);
@@ -39,27 +58,123 @@ describe('EventListComponent', () => {
     return match;
   }
 
-  it('should render one card per sample event', () => {
+  // ---- Tải dữ liệu ----
+
+  it('should load every event when the page opens', () => {
     fixture.detectChanges();
 
-    expect(element.querySelectorAll('app-event-card').length).toBe(SAMPLE_EVENTS.length);
+    expect(eventService.getEvents).toHaveBeenCalledOnceWith('');
+    expect(element.querySelectorAll('app-event-card').length).toBe(EVENTS.length);
   });
+
+  it('should show a loading message while the request is pending', () => {
+    eventService.getEvents.and.returnValue(new Subject<TicketEvent[]>());
+
+    fixture.detectChanges();
+
+    expect(element.querySelector('.event-list__message')?.textContent).toContain('Đang tải');
+  });
+
+  it('should show an error with a retry button when the API fails', () => {
+    eventService.getEvents.and.returnValue(throwError(() => new Error('offline')));
+
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('Không tải được danh sách sự kiện');
+    expect(element.querySelector('.event-list__retry')).not.toBeNull();
+  });
+
+  it('should call the API again when "Thử lại" is clicked', () => {
+    eventService.getEvents.and.returnValue(throwError(() => new Error('offline')));
+    fixture.detectChanges();
+    eventService.getEvents.and.returnValue(of(EVENTS));
+
+    click('.event-list__retry');
+
+    expect(eventService.getEvents).toHaveBeenCalledTimes(2);
+    expect(element.querySelectorAll('app-event-card').length).toBe(EVENTS.length);
+  });
+
+  it('should say "Chưa có sự kiện nào" when the API returns nothing', () => {
+    eventService.getEvents.and.returnValue(of([]));
+
+    fixture.detectChanges();
+
+    expect(element.querySelector('.event-list__empty')?.textContent).toContain('Chưa có sự kiện nào');
+  });
+
+  // ---- Tìm kiếm ----
+
+  it('should wait until typing stops before searching', fakeAsync(() => {
+    fixture.detectChanges();
+    eventService.getEvents.calls.reset();
+
+    typeSearch('h');
+    tick(100);
+    typeSearch('ho');
+    tick(100);
+    typeSearch('hoi');
+    tick(SEARCH_DEBOUNCE_MS - 1);
+
+    expect(eventService.getEvents).not.toHaveBeenCalled();
+
+    tick(1);
+
+    expect(eventService.getEvents).toHaveBeenCalledOnceWith('hoi');
+  }));
+
+  it('should not search again when the trimmed keyword is unchanged', fakeAsync(() => {
+    fixture.detectChanges();
+    typeSearch('hoi');
+    tick(SEARCH_DEBOUNCE_MS);
+    eventService.getEvents.calls.reset();
+
+    typeSearch('  hoi  ');
+    tick(SEARCH_DEBOUNCE_MS);
+
+    expect(eventService.getEvents).not.toHaveBeenCalled();
+  }));
+
+  it('should drop the result of an older search that finishes late', fakeAsync(() => {
+    const slowResponse = new Subject<TicketEvent[]>();
+    const responses: Record<string, Observable<TicketEvent[]>> = {
+      '': of(EVENTS),
+      ho: slowResponse,
+      hoi: of([EVENTS[1]])
+    };
+    eventService.getEvents.and.callFake(keyword => responses[keyword ?? '']);
+    fixture.detectChanges();
+
+    typeSearch('ho');
+    tick(SEARCH_DEBOUNCE_MS);
+    typeSearch('hoi');
+    tick(SEARCH_DEBOUNCE_MS);
+    slowResponse.next(EVENTS);
+    fixture.detectChanges();
+
+    const names = Array.from(element.querySelectorAll('.event-card__name')).map(name => name.textContent?.trim());
+    expect(names).toEqual(['Hội thảo thử']);
+  }));
+
+  it('should repeat the keyword when nothing matches', fakeAsync(() => {
+    fixture.detectChanges();
+    eventService.getEvents.and.returnValue(of([]));
+
+    typeSearch('không có');
+    tick(SEARCH_DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.event-list__empty')?.textContent).toContain('không có');
+  }));
+
+  // ---- Chọn và xem chi tiết ----
 
   it('should show the chosen event after "Mua vé" is clicked', () => {
     fixture.detectChanges();
 
     click('.event-card__buy');
 
-    expect(element.querySelector('.event-list__selected')?.textContent).toContain(SAMPLE_EVENTS[0].name);
-  });
-
-  it('should show the empty message when there are no events', () => {
-    fixture.componentInstance.events = [];
-
-    fixture.detectChanges();
-
-    expect(element.querySelector('.event-list__empty')).not.toBeNull();
-    expect(element.querySelectorAll('app-event-card').length).toBe(0);
+    expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
   });
 
   it('should keep the details modal closed at first', () => {
@@ -73,8 +188,8 @@ describe('EventListComponent', () => {
 
     click('.event-card__detail');
 
-    expect(element.querySelector('.modal__heading')?.textContent).toContain(SAMPLE_EVENTS[0].name);
-    expect(element.querySelector('app-event-details')?.textContent).toContain(SAMPLE_EVENTS[0].venue);
+    expect(element.querySelector('.modal__heading')?.textContent).toContain(EVENTS[0].name);
+    expect(element.querySelector('app-event-details')?.textContent).toContain(EVENTS[0].venue);
   });
 
   it('should close the modal when "Đóng" is clicked', () => {
@@ -95,6 +210,6 @@ describe('EventListComponent', () => {
     fixture.detectChanges();
 
     expect(element.querySelector('[role="dialog"]')).toBeNull();
-    expect(element.querySelector('.event-list__selected')?.textContent).toContain(SAMPLE_EVENTS[0].name);
+    expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
   });
 });

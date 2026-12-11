@@ -1,19 +1,73 @@
 import { Component, inject } from '@angular/core';
+import {
+  Observable,
+  Subject,
+  catchError,
+  combineLatest,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  of,
+  startWith,
+  switchMap
+} from 'rxjs';
 
 import { EventService } from '../event.service';
 import { TicketEvent } from '../ticket-event.model';
 
-/** Trang danh sách sự kiện: giữ dữ liệu, sự kiện đang chọn và sự kiện đang xem trong modal. */
+/** Chờ người dùng ngừng gõ bao lâu (ms) mới gọi API. */
+export const SEARCH_DEBOUNCE_MS = 300;
+
+/** Mọi thứ template cần để vẽ danh sách, gom vào một object để dùng một async pipe duy nhất. */
+export interface EventListState {
+  status: 'loading' | 'loaded' | 'error';
+  events: TicketEvent[];
+  /** Từ khóa của lần tải này, để câu "không tìm thấy" nhắc lại đúng từ người dùng gõ. */
+  keyword: string;
+}
+
+/** Trang danh sách sự kiện: tìm kiếm qua API, chọn sự kiện, xem chi tiết trong modal. */
 @Component({
   selector: 'app-event-list',
   templateUrl: './event-list.component.html',
   styleUrls: ['./event-list.component.less']
 })
 export class EventListComponent {
-  events: readonly TicketEvent[] = inject(EventService).getAll();
+  private readonly eventService = inject(EventService);
+
+  /** Mỗi lần gõ phím đẩy chữ mới vào đây. */
+  private readonly searchTerms = new Subject<string>();
+  /** Bấm "Thử lại" đẩy một tín hiệu vào đây để gọi lại API với từ khóa hiện tại. */
+  private readonly reloadRequests = new Subject<void>();
+
+  private readonly keyword$ = this.searchTerms.pipe(
+    debounceTime(SEARCH_DEBOUNCE_MS), // gõ liên tục thì chưa gọi, ngừng gõ 300ms mới gọi
+    map(text => text.trim()),
+    startWith(''), // lần đầu mở trang: tải toàn bộ, không phải chờ debounce
+    distinctUntilChanged() // gõ rồi xóa về đúng chữ cũ thì không gọi lại
+  );
+
+  /**
+   * switchMap: khi có từ khóa mới mà request cũ chưa xong, hủy request cũ và chỉ giữ request mới.
+   * Nhờ vậy kết quả của "ho" không bao giờ đè lên kết quả của "hoi" dù về sau.
+   * Template đọc qua async pipe, nên Angular tự subscribe và tự hủy khi rời trang: không rò rỉ.
+   */
+  readonly state$: Observable<EventListState> = combineLatest([
+    this.keyword$,
+    this.reloadRequests.pipe(startWith(undefined))
+  ]).pipe(switchMap(([keyword]) => this.loadEvents(keyword)));
+
   selectedEvent: TicketEvent | null = null;
   /** Sự kiện đang mở trong modal chi tiết; null là modal đóng. */
   viewingEvent: TicketEvent | null = null;
+
+  onSearchChange(text: string): void {
+    this.searchTerms.next(text);
+  }
+
+  retry(): void {
+    this.reloadRequests.next();
+  }
 
   onBuy(event: TicketEvent): void {
     this.selectedEvent = event;
@@ -35,5 +89,15 @@ export class EventListComponent {
   /** Giúp *ngFor nhận ra thẻ nào là thẻ cũ, không vẽ lại cả danh sách khi mảng đổi. */
   trackById(_index: number, event: TicketEvent): string {
     return event.id;
+  }
+
+  /** Một lần tải: phát "loading" ngay, rồi "loaded" hoặc "error". */
+  private loadEvents(keyword: string): Observable<EventListState> {
+    return this.eventService.getEvents(keyword).pipe(
+      map((events): EventListState => ({ status: 'loaded', events, keyword })),
+      // Bắt lỗi ngay trong request con: luồng tìm kiếm bên ngoài vẫn sống, gõ tiếp vẫn tìm được.
+      catchError(() => of<EventListState>({ status: 'error', events: [], keyword })),
+      startWith<EventListState>({ status: 'loading', events: [], keyword })
+    );
   }
 }

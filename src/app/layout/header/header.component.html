@@ -5,7 +5,7 @@
 
   <h1 class="header__title">{{ pageTitle$ | async }}</h1>
 
-  <!-- Chỉ là giao diện; chức năng tìm kiếm làm ở F3 (debounceTime + switchMap). -->
+  <!-- Ô tìm kiếm chung, hiện chỉ là giao diện. Tìm sự kiện nằm ở trang danh sách sự kiện (F3). -->
   <app-input class="header__search" icon="search" type="search" placeholder="Tìm sự kiện, đơn hàng…"></app-input>
 
   <div class="header__actions">
