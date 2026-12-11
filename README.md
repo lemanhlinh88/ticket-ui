@@ -27,3 +27,7 @@ npm test
 
 F1: thay `src/app/app.component.html` bằng trang danh sách sự kiện với dữ liệu cứng.
 F7–F8 mới thêm ng-zorro-antd và ng-alain (`ng add ng-alain@15`).
+
+## Kế hoạch học
+
+Xem [docs/KE-HOACH.md](docs/KE-HOACH.md).
