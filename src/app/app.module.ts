@@ -5,6 +5,7 @@ import { LOCALE_ID, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 
+import { environment } from '../environments/environment';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LayoutModule } from './layout/layout.module';
@@ -27,10 +28,13 @@ registerLocaleData(localeVi);
     FormsModule,
     AppRoutingModule,
     LayoutModule,
-    SharedModule
+    SharedModule,
+    // Chạy `npm run start:mock` thì có thêm DelonMockModule; các cách chạy khác là mảng rỗng.
+    ...environment.imports
   ],
   providers: [
-    { provide: LOCALE_ID, useValue: 'vi' }
+    { provide: LOCALE_ID, useValue: 'vi' },
+    ...environment.providers
   ],
   bootstrap: [AppComponent]
 })
