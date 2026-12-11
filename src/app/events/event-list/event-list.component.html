@@ -1,0 +1,18 @@
+<section class="event-list">
+  <p class="event-list__selected" *ngIf="selectedEvent">
+    Bạn đã chọn: <strong>{{ selectedEvent.name }}</strong>
+  </p>
+
+  <div class="event-list__grid" *ngIf="events.length > 0; else emptyList">
+    <app-event-card
+      *ngFor="let event of events; trackBy: trackById"
+      [event]="event"
+      [selected]="event.id === selectedEvent?.id"
+      (buy)="onBuy($event)"
+    ></app-event-card>
+  </div>
+
+  <ng-template #emptyList>
+    <p class="event-list__empty">Chưa có sự kiện nào.</p>
+  </ng-template>
+</section>

@@ -1,0 +1,33 @@
+// Khung, viền, nút đã do app-card và app-button lo. Ở đây chỉ sắp xếp nội dung bên trong.
+:host {
+  display: block;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  height: 100%;
+
+  &__name {
+    margin: 0 0 var(--space-sm);
+    font-size: 18px;
+  }
+
+  &__info {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  &__price {
+    margin: var(--space-sm) 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+  }
+
+  &__buy {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}

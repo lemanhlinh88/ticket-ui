@@ -97,7 +97,7 @@ Frontend đi qua 6 giai đoạn, từ Angular cơ bản đến tối ưu bundle.
 
 ### Giai đoạn 0 – Nền tảng Angular
 
-- [ ] **F1 · Angular CLI 15, TypeScript 4.8, component** — trang danh sách sự kiện với dữ liệu cứng. Học: binding, `@Input/@Output`, vòng đời component.
+- [x] **F1 · Angular CLI 15, TypeScript 4.8, component** — trang danh sách sự kiện với dữ liệu cứng. Học: binding, `@Input/@Output`, vòng đời component.
 - [ ] **F2 · @angular/router** — danh sách → chi tiết `/events/:id`, trang 404, lazy-load module admin. Học: routing, lazy loading.
 - [ ] **F3 · RxJS 7.5 + HttpClient** — gọi API sự kiện; ô tìm kiếm dùng `debounceTime` + `switchMap`. Học: operator, `async` pipe, tránh rò rỉ subscription. Ghép B1.
 - [ ] **F4 · @delon/mock** — giả lập API khi backend chưa có (thư mục `_mock` như qa-ui). Học: mock dữ liệu, độ trễ giả.

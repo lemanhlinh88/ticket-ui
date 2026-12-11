@@ -1,0 +1,13 @@
+<div class="layout" [class.layout--sidebar-open]="sidebarOpen">
+  <app-sidebar class="layout__sidebar" [collapsed]="!sidebarOpen"></app-sidebar>
+
+  <!-- Lớp nền tối phía sau menu, chỉ hiện trên điện thoại -->
+  <div class="layout__backdrop" (click)="closeSidebar()"></div>
+
+  <div class="layout__main">
+    <app-header (toggleSidebar)="toggleSidebar()"></app-header>
+    <main class="layout__content">
+      <router-outlet (activate)="onPageActivated()"></router-outlet>
+    </main>
+  </div>
+</div>

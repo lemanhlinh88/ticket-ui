@@ -1,0 +1,57 @@
+// ============================================================================
+// Biến giao diện (design tokens) của cả app.
+// Muốn đổi màu chính, bo góc, cỡ chữ… cho MỌI button, input, card, menu:
+// chỉ sửa ở đây. Component không được viết cứng mã màu, chỉ dùng var(--…).
+// ============================================================================
+:root {
+  // Màu chính và trạng thái
+  --color-primary: #1abb9c;
+  --color-primary-hover: #159c82;
+  --color-primary-soft: rgba(26, 187, 156, 0.12);
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-danger-soft: rgba(239, 68, 68, 0.12);
+
+  // Chữ, nền, viền
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-text-on-primary: #ffffff;
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafb;
+  --color-hover: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+
+  // Chữ
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+
+  // Bo góc, bóng, khoảng cách
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-full: 999px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --focus-ring: 0 0 0 3px var(--color-primary-soft);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  // Chiều cao button và input, để hai loại đứng cạnh nhau thẳng hàng
+  --control-height-sm: 30px;
+  --control-height-md: 36px;
+
+  // Menu bên trái
+  --sidebar-bg: #1f2a37;
+  --sidebar-text: #a7b1bd;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-active-bg: var(--color-primary-soft);
+  --sidebar-divider: rgba(167, 177, 189, 0.15);
+  --sidebar-group-title: rgba(167, 177, 189, 0.6);
+}

@@ -1,0 +1,25 @@
+<div class="field">
+  <label class="field__label" *ngIf="label" [for]="inputId">{{ label }}</label>
+
+  <div class="field__control" [class.field__control--error]="error" [class.field__control--disabled]="disabled">
+    <app-icon class="field__icon" *ngIf="icon" [name]="icon"></app-icon>
+    <input
+      class="field__input"
+      [id]="inputId"
+      [type]="type"
+      [placeholder]="placeholder"
+      [value]="value"
+      [disabled]="disabled"
+      [attr.aria-label]="label ? null : placeholder"
+      [attr.aria-invalid]="error ? true : null"
+      [attr.aria-describedby]="error || hint ? inputId + '-message' : null"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+    />
+  </div>
+
+  <small class="field__error" *ngIf="error; else hintMessage" [id]="inputId + '-message'">{{ error }}</small>
+  <ng-template #hintMessage>
+    <small class="field__hint" *ngIf="hint" [id]="inputId + '-message'">{{ hint }}</small>
+  </ng-template>
+</div>

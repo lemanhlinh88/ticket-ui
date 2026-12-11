@@ -1,0 +1,20 @@
+<header class="header">
+  <button app-button variant="ghost" iconOnly type="button" aria-label="Ẩn hoặc hiện menu" (click)="toggleSidebar.emit()">
+    <app-icon name="menu"></app-icon>
+  </button>
+
+  <h1 class="header__title">{{ pageTitle$ | async }}</h1>
+
+  <!-- Chỉ là giao diện; chức năng tìm kiếm làm ở F3 (debounceTime + switchMap). -->
+  <app-input class="header__search" icon="search" type="search" placeholder="Tìm sự kiện, đơn hàng…"></app-input>
+
+  <div class="header__actions">
+    <button app-button variant="ghost" iconOnly type="button" class="header__has-news" aria-label="Thông báo">
+      <app-icon name="bell"></app-icon>
+    </button>
+    <button app-button variant="ghost" iconOnly type="button" aria-label="Hộp thư">
+      <app-icon name="mail"></app-icon>
+    </button>
+    <app-user-avatar [name]="user.name"></app-user-avatar>
+  </div>
+</header>
