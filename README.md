@@ -11,6 +11,14 @@ npm start
 
 Mở http://localhost:8125. Mọi request `/api/...` được chuyển sang backend `http://localhost:5180` (xem `proxy.conf.js`), nên cần chạy ticket-api cùng lúc khi tới bước F3.
 
+Chưa chạy được backend thì dùng API giả lập (F4):
+
+```bash
+npm run start:mock
+```
+
+Lúc này API nào có trong thư mục `_mock/` (hiện là `/api/v1/events`) do mock trả lời ngay trong trình duyệt, với độ trễ giả 600 ms; API chưa mock thì đi tiếp qua proxy sang ticket-api như `npm start`, nên chỉ cần bật backend khi dùng tới API đó (xem `src/environments/environment.mock.ts`). Dữ liệu nằm trong trình duyệt, tải lại trang là về bộ mẫu. Gõ `loi-500` vào ô tìm kiếm để thử màn hình báo lỗi. Bản build production không chứa mock.
+
 Build và test:
 
 ```bash
