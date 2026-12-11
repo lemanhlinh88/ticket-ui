@@ -33,6 +33,27 @@
     <p class="ui-kit__note">Giá trị ngModel: <strong>{{ eventName }}</strong></p>
   </app-card>
 
+  <app-card heading="Modal">
+    <p class="ui-kit__note">
+      Dùng: <code>&lt;app-modal [open]="…" heading="…" (closed)="…"&gt;</code>. Nút ở chân modal gắn thuộc tính
+      <code>modal-footer</code>. Đóng bằng ✕, bấm ra nền tối hoặc nhấn Esc.
+    </p>
+
+    <div class="ui-kit__row">
+      <button app-button variant="secondary" type="button" (click)="openModal('sm')">Modal nhỏ</button>
+      <button app-button variant="secondary" type="button" (click)="openModal('md')">Modal vừa</button>
+      <button app-button variant="secondary" type="button" (click)="openModal('lg')">Modal lớn</button>
+    </div>
+  </app-card>
+
+  <app-modal [open]="demoModalSize !== null" [size]="demoModalSize ?? 'md'" heading="Modal mẫu" (closed)="closeModal()">
+    <p>Đây là modal cỡ <strong>{{ demoModalSize }}</strong>. Nội dung bất kỳ đặt giữa thẻ mở và thẻ đóng.</p>
+    <app-input label="Ô nhập trong modal" placeholder="Bấm Tab để thử di chuyển"></app-input>
+
+    <button modal-footer app-button variant="secondary" type="button" (click)="closeModal()">Hủy</button>
+    <button modal-footer app-button type="button" (click)="closeModal()">Đồng ý</button>
+  </app-modal>
+
   <app-card heading="Card">
     <div class="ui-kit__grid">
       <app-card heading="Thẻ thường">Nội dung đặt bên trong thẻ.</app-card>

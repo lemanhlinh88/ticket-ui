@@ -56,6 +56,26 @@ describe('EventCardComponent', () => {
     expect(emitted).toEqual(PAID_EVENT);
   });
 
+  it('should ask to view details when "Xem chi tiết" is clicked', () => {
+    renderCard(PAID_EVENT);
+    let emitted: TicketEvent | undefined;
+    fixture.componentInstance.viewDetails.subscribe((event: TicketEvent) => (emitted = event));
+
+    element.querySelector<HTMLButtonElement>('.event-card__detail')?.click();
+
+    expect(emitted).toEqual(PAID_EVENT);
+  });
+
+  it('should ask to view details when the event name is clicked', () => {
+    renderCard(PAID_EVENT);
+    let emitted: TicketEvent | undefined;
+    fixture.componentInstance.viewDetails.subscribe((event: TicketEvent) => (emitted = event));
+
+    element.querySelector<HTMLButtonElement>('.event-card__name-button')?.click();
+
+    expect(emitted).toEqual(PAID_EVENT);
+  });
+
   it('should highlight the card when selected', () => {
     renderCard(PAID_EVENT, true);
 

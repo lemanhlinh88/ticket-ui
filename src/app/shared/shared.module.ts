@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 
+import { ComingSoonComponent } from './coming-soon/coming-soon.component';
 import { IconComponent } from './icon/icon.component';
 import { ButtonComponent } from './ui/button/button.component';
 import { CardComponent } from './ui/card/card.component';
 import { InputComponent } from './ui/input/input.component';
+import { ModalComponent } from './ui/modal/modal.component';
 import { UserAvatarComponent } from './user-avatar/user-avatar.component';
 
 const SHARED_COMPONENTS = [
@@ -12,7 +14,9 @@ const SHARED_COMPONENTS = [
   UserAvatarComponent,
   ButtonComponent,
   InputComponent,
-  CardComponent
+  CardComponent,
+  ModalComponent,
+  ComingSoonComponent
 ];
 
 /**

@@ -6,10 +6,7 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { EventCardComponent } from './events/event-card/event-card.component';
-import { EventListComponent } from './events/event-list/event-list.component';
 import { LayoutModule } from './layout/layout.module';
-import { ComingSoonComponent } from './pages/coming-soon/coming-soon.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { UiKitComponent } from './pages/ui-kit/ui-kit.component';
 import { SharedModule } from './shared/shared.module';
@@ -20,9 +17,6 @@ registerLocaleData(localeVi);
 @NgModule({
   declarations: [
     AppComponent,
-    EventCardComponent,
-    EventListComponent,
-    ComingSoonComponent,
     NotFoundComponent,
     UiKitComponent
   ],

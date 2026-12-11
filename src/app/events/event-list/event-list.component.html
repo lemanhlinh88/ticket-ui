@@ -9,6 +9,7 @@
       [event]="event"
       [selected]="event.id === selectedEvent?.id"
       (buy)="onBuy($event)"
+      (viewDetails)="openDetails($event)"
     ></app-event-card>
   </div>
 
@@ -16,3 +17,10 @@
     <p class="event-list__empty">Chưa có sự kiện nào.</p>
   </ng-template>
 </section>
+
+<app-modal [open]="viewingEvent !== null" [heading]="viewingEvent?.name ?? ''" (closed)="closeDetails()">
+  <app-event-details *ngIf="viewingEvent" [event]="viewingEvent"></app-event-details>
+
+  <button modal-footer app-button variant="secondary" type="button" (click)="closeDetails()">Đóng</button>
+  <button modal-footer app-button type="button" (click)="viewingEvent && buyFromDetails(viewingEvent)">Mua vé</button>
+</app-modal>

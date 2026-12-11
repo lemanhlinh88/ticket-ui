@@ -16,6 +16,7 @@ export const ICON_PATHS = {
   bell: ['M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z', 'M10 21h4'],
   mail: ['M3 5h18v14H3z', 'M3 6l9 7l9-7'],
   'chevron-down': ['M6 9l6 6l6-6'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
   layers: ['M12 3l9 5l-9 5l-9-5z', 'M3 13l9 5l9-5']
 } as const;
 

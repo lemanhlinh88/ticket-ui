@@ -18,6 +18,9 @@ export class EventCardComponent implements OnChanges, OnInit {
   /** Báo cho cha biết người dùng bấm "Mua vé": `(buy)="..."`. */
   @Output() buy = new EventEmitter<TicketEvent>();
 
+  /** Báo cho cha biết người dùng muốn xem chi tiết: `(viewDetails)="..."`. */
+  @Output() viewDetails = new EventEmitter<TicketEvent>();
+
   // Vòng đời: mở DevTools (F12) → Console để xem thứ tự chạy.
   // ngOnChanges chạy trước ngOnInit, và chạy lại mỗi khi một @Input đổi giá trị.
   ngOnChanges(changes: SimpleChanges): void {
@@ -31,5 +34,9 @@ export class EventCardComponent implements OnChanges, OnInit {
 
   onBuyClick(): void {
     this.buy.emit(this.event);
+  }
+
+  onViewDetailsClick(): void {
+    this.viewDetails.emit(this.event);
   }
 }
