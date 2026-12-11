@@ -1,0 +1,46 @@
+<div class="ui-kit">
+  <app-card heading="Button">
+    <p class="ui-kit__note">Dùng: <code>&lt;button app-button variant="…" size="…"&gt;</code>. Đã bấm {{ clickCount }} lần.</p>
+
+    <div class="ui-kit__row">
+      <button app-button type="button" (click)="onDemoClick()">Primary</button>
+      <button app-button variant="secondary" type="button" (click)="onDemoClick()">Secondary</button>
+      <button app-button variant="ghost" type="button" (click)="onDemoClick()">Ghost</button>
+      <button app-button variant="danger" type="button" (click)="onDemoClick()">Danger</button>
+      <button app-button type="button" disabled>Disabled</button>
+    </div>
+
+    <div class="ui-kit__row">
+      <button app-button size="sm" type="button">Primary sm</button>
+      <button app-button size="sm" variant="secondary" type="button">Secondary sm</button>
+      <button app-button type="button"><app-icon name="ticket"></app-icon>Có icon</button>
+      <button app-button variant="secondary" iconOnly type="button" aria-label="Lịch"><app-icon name="calendar"></app-icon></button>
+      <button app-button variant="ghost" iconOnly type="button" aria-label="Thông báo"><app-icon name="bell"></app-icon></button>
+      <a app-button variant="secondary" routerLink="/events">Link dạng nút</a>
+    </div>
+  </app-card>
+
+  <app-card heading="Input">
+    <p class="ui-kit__note">Dùng: <code>&lt;app-input label="…" [(ngModel)]="…"&gt;</code>.</p>
+
+    <div class="ui-kit__grid">
+      <app-input label="Tên sự kiện" placeholder="Nhập tên" [(ngModel)]="eventName" hint="Gõ thử: chữ bên dưới đổi theo"></app-input>
+      <app-input label="Tìm kiếm" icon="search" type="search" placeholder="Tìm sự kiện…"></app-input>
+      <app-input label="Email" type="email" placeholder="ban@vidu.vn" error="Email không hợp lệ"></app-input>
+      <app-input label="Không sửa được" placeholder="Đã khóa" [ngModel]="'Giá trị cố định'" [disabled]="true"></app-input>
+    </div>
+
+    <p class="ui-kit__note">Giá trị ngModel: <strong>{{ eventName }}</strong></p>
+  </app-card>
+
+  <app-card heading="Card">
+    <div class="ui-kit__grid">
+      <app-card heading="Thẻ thường">Nội dung đặt bên trong thẻ.</app-card>
+      <app-card heading="Thẻ được chọn" [highlighted]="true">Dùng <code>[highlighted]="true"</code>.</app-card>
+      <app-card heading="Thẻ có nút">
+        <button card-actions app-button size="sm" variant="secondary" type="button">Xem tất cả</button>
+        Nút đặt trong thẻ có thuộc tính <code>card-actions</code>.
+      </app-card>
+    </div>
+  </app-card>
+</div>

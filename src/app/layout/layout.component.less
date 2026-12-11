@@ -1,0 +1,56 @@
+@import './layout-theme';
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__content {
+    flex: 1;
+    padding: 24px;
+  }
+
+  &__backdrop {
+    display: none;
+  }
+
+  // Điện thoại: menu trượt ra đè lên nội dung, không chiếm chỗ.
+  @media (max-width: @mobile-max-width) {
+    &__sidebar {
+      position: fixed;
+      left: 0;
+      z-index: 20;
+      transform: translateX(-100%);
+      transition: transform 0.2s;
+    }
+
+    &--sidebar-open &__sidebar {
+      transform: none;
+    }
+
+    &--sidebar-open &__backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    &__content {
+      padding: 16px;
+    }
+  }
+}
