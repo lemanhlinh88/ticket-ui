@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Route } from '@angular/router';
 
 /** Trang tạm cho mục menu chưa làm. Đọc `title` và `data.step` của route để biết bước nào sẽ làm. */
 @Component({
@@ -22,4 +22,9 @@ export class ComingSoonComponent {
 
   readonly title = this.route.snapshot.title ?? '';
   readonly step: string = this.route.snapshot.data['step'] ?? '';
+}
+
+/** Tạo route cho mục menu chưa làm: hiện trang tạm, ghi bước sẽ làm trong kế hoạch. */
+export function comingSoonRoute(path: string, title: string, step: string): Route {
+  return { path, title, component: ComingSoonComponent, data: { step } };
 }

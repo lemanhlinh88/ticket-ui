@@ -1,6 +1,8 @@
 <app-card [highlighted]="selected">
   <div class="event-card">
-    <h2 class="event-card__name">{{ event.name }}</h2>
+    <h2 class="event-card__name">
+      <button type="button" class="event-card__name-button" (click)="onViewDetailsClick()">{{ event.name }}</button>
+    </h2>
     <p class="event-card__info">🗓 {{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}</p>
     <p class="event-card__info">📍 {{ event.venue }}</p>
     <p class="event-card__price">
@@ -9,6 +11,11 @@
       </ng-container>
       <ng-template #freeTicket>Miễn phí</ng-template>
     </p>
-    <button app-button size="sm" type="button" class="event-card__buy" (click)="onBuyClick()">Mua vé</button>
+    <div class="event-card__actions">
+      <button app-button size="sm" type="button" class="event-card__buy" (click)="onBuyClick()">Mua vé</button>
+      <button app-button size="sm" variant="secondary" type="button" class="event-card__detail" (click)="onViewDetailsClick()">
+        Xem chi tiết
+      </button>
+    </div>
   </div>
 </app-card>

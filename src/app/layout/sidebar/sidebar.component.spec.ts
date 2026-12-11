@@ -62,6 +62,12 @@ describe('SidebarComponent', () => {
     expect(element.querySelector('.sidebar__child--active')?.textContent).toContain('Lịch sự kiện');
   });
 
+  it('should highlight the parent item when one of its pages is open', async () => {
+    await renderAt('/events/map');
+
+    expect(findParentButton('Sự kiện').classList).toContain('sidebar__item--active');
+  });
+
   it('should show children after clicking a closed parent item', async () => {
     await renderAt('/dashboard');
 

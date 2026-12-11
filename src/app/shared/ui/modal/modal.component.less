@@ -1,0 +1,88 @@
+// Mọi giá trị lấy từ src/styles/tokens.less.
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--color-overlay);
+    animation: modal-fade-in 0.15s ease-out;
+  }
+
+  &__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100vh - 2 * var(--space-md));
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-modal);
+    outline: none;
+    animation: modal-slide-in 0.15s ease-out;
+
+    &--sm {
+      max-width: 400px;
+    }
+
+    &--md {
+      max-width: 560px;
+    }
+
+    &--lg {
+      max-width: 800px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__body {
+    padding: var(--space-lg);
+    overflow-y: auto;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: 12px var(--space-lg);
+    border-top: 1px solid var(--color-border);
+
+    // Không truyền nút nào vào footer thì ẩn luôn thanh footer.
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

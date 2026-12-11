@@ -1,0 +1,16 @@
+<dl class="event-details">
+  <dt>Thời gian</dt>
+  <dd>{{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}</dd>
+
+  <dt>Địa điểm</dt>
+  <dd>{{ event.venue }}</dd>
+
+  <dt>Giá vé</dt>
+  <dd class="event-details__price">
+    <ng-container *ngIf="event.price > 0; else freeTicket">{{ event.price | currency: 'VND' }}</ng-container>
+    <ng-template #freeTicket>Miễn phí</ng-template>
+  </dd>
+
+  <dt>Mã sự kiện</dt>
+  <dd><code>{{ event.id }}</code></dd>
+</dl>

@@ -4,8 +4,9 @@ import { IsActiveMatchOptions, Router } from '@angular/router';
 import { DEMO_USER } from '../current-user';
 import { MAIN_MENU, MenuItem } from '../menu';
 
-const EXACT_URL_MATCH: IsActiveMatchOptions = {
-  paths: 'exact',
+/** Khớp cả trang con: /events/abc vẫn tính là đang ở trong /events, nên mục cha "Sự kiện" sáng lên. */
+const PREFIX_URL_MATCH: IsActiveMatchOptions = {
+  paths: 'subset',
   queryParams: 'ignored',
   fragment: 'ignored',
   matrixParams: 'ignored'
@@ -40,7 +41,7 @@ export class SidebarComponent implements OnInit {
   }
 
   hasActiveChild(item: MenuItem): boolean {
-    return (item.children ?? []).some(child => this.router.isActive(child.link, EXACT_URL_MATCH));
+    return (item.children ?? []).some(child => this.router.isActive(child.link, PREFIX_URL_MATCH));
   }
 
   onParentClick(item: MenuItem): void {

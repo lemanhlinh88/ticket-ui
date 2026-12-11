@@ -1,0 +1,20 @@
+.event-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px var(--space-lg);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    word-break: break-word;
+  }
+
+  &__price {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+  }
+}
