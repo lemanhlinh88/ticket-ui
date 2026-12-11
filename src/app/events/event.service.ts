@@ -1,15 +1,24 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
-import { SAMPLE_EVENTS } from './sample-events';
 import { TicketEvent } from './ticket-event.model';
 
-/**
- * Nơi duy nhất các component lấy dữ liệu sự kiện. Component không tự đọc SAMPLE_EVENTS.
- * Tới F3 chỉ cần sửa service này để gọi API (trả về Observable), component gần như giữ nguyên.
- */
+/** Đường dẫn API sự kiện. Khi chạy `npm start`, proxy.conf.js chuyển /api sang ticket-api (cổng 5180). */
+export const EVENTS_API_URL = '/api/v1/events';
+
+/** Nơi duy nhất các component lấy dữ liệu sự kiện. Component không tự gọi HttpClient. */
 @Injectable({ providedIn: 'root' })
 export class EventService {
-  getAll(): readonly TicketEvent[] {
-    return SAMPLE_EVENTS;
+  private readonly http = inject(HttpClient);
+
+  /**
+   * Lấy danh sách sự kiện, có thể lọc theo tên hoặc địa điểm.
+   * Trả về Observable "lạnh": request chỉ được gửi khi có người subscribe (ví dụ async pipe).
+   */
+  getEvents(search = ''): Observable<TicketEvent[]> {
+    const keyword = search.trim();
+    const params = keyword ? new HttpParams().set('search', keyword) : undefined;
+    return this.http.get<TicketEvent[]>(EVENTS_API_URL, { params });
   }
 }
