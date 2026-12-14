@@ -17,7 +17,9 @@ export const ICON_PATHS = {
   mail: ['M3 5h18v14H3z', 'M3 6l9 7l9-7'],
   'chevron-down': ['M6 9l6 6l6-6'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
-  layers: ['M12 3l9 5l-9 5l-9-5z', 'M3 13l9 5l9-5']
+  layers: ['M12 3l9 5l-9 5l-9-5z', 'M3 13l9 5l9-5'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  trash: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3']
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

@@ -57,4 +57,17 @@ describe('EventService', () => {
 
     httpMock.expectNone(() => true);
   });
+
+  it('should POST the new event and return the created one', () => {
+    const request = { name: 'Đêm nhạc', startsAt: '2027-06-01T19:30:00', venue: 'Huế', price: 0, ticketTypes: [] };
+    let created: TicketEvent | undefined;
+
+    service.create(request).subscribe(event => (created = event));
+    const call = httpMock.expectOne(EVENTS_API_URL);
+    call.flush(EVENTS[0]);
+
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual(request);
+    expect(created).toEqual(EVENTS[0]);
+  });
 });

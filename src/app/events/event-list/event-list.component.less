@@ -1,10 +1,23 @@
 .event-list {
   &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: var(--space-md);
   }
 
   &__search {
+    flex: 1 1 260px;
     max-width: 420px;
+  }
+
+  &__notice {
+    margin-top: 0;
+    padding: var(--space-sm) 12px;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
   }
 
   &__grid {

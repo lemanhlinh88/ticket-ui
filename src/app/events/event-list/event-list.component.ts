@@ -60,12 +60,32 @@ export class EventListComponent {
   selectedEvent: TicketEvent | null = null;
   /** Sự kiện đang mở trong modal chi tiết; null là modal đóng. */
   viewingEvent: TicketEvent | null = null;
+  /** Modal tạo sự kiện đang mở. */
+  creating = false;
+  /** Sự kiện vừa tạo xong, để hiện thông báo. */
+  lastCreatedEvent: TicketEvent | null = null;
 
   onSearchChange(text: string): void {
     this.searchTerms.next(text);
   }
 
   retry(): void {
+    this.reloadRequests.next();
+  }
+
+  openCreateForm(): void {
+    this.lastCreatedEvent = null;
+    this.creating = true;
+  }
+
+  closeCreateForm(): void {
+    this.creating = false;
+  }
+
+  /** Tạo xong: đóng modal, báo cho người dùng và tải lại danh sách để thấy sự kiện mới. */
+  onEventCreated(event: TicketEvent): void {
+    this.creating = false;
+    this.lastCreatedEvent = event;
     this.reloadRequests.next();
   }
 

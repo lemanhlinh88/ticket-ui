@@ -1,0 +1,91 @@
+<form class="event-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-input
+    label="Tên sự kiện"
+    formControlName="name"
+    placeholder="Ví dụ: Đêm nhạc mùa thu"
+    [error]="errorOf(form.controls.name)"
+  ></app-input>
+
+  <div class="event-form__row">
+    <app-input
+      label="Bắt đầu lúc"
+      type="datetime-local"
+      formControlName="startsAt"
+      [error]="errorOf(form.controls.startsAt)"
+    ></app-input>
+    <app-input
+      label="Địa điểm"
+      formControlName="venue"
+      placeholder="Ví dụ: Nhà hát Lớn Hà Nội"
+      [error]="errorOf(form.controls.venue)"
+    ></app-input>
+  </div>
+
+  <fieldset class="event-form__ticket-types">
+    <legend class="event-form__legend">Loại vé</legend>
+
+    <div
+      class="event-form__ticket-type"
+      formArrayName="ticketTypes"
+      *ngFor="let row of ticketTypes.controls; let index = index; trackBy: trackByIndex"
+    >
+      <ng-container [formGroupName]="index">
+        <app-input
+          class="event-form__ticket-name"
+          label="Tên loại vé"
+          formControlName="name"
+          placeholder="Vé thường, VIP…"
+          [error]="ticketTypeNameError(row, index)"
+        ></app-input>
+        <app-input
+          label="Giá (₫)"
+          type="number"
+          formControlName="price"
+          placeholder="0 là miễn phí"
+          [error]="errorOf(row.controls.price)"
+        ></app-input>
+        <app-input
+          label="Số lượng"
+          type="number"
+          formControlName="quantity"
+          [error]="errorOf(row.controls.quantity)"
+        ></app-input>
+        <button
+          app-button
+          variant="ghost"
+          iconOnly
+          type="button"
+          class="event-form__remove"
+          [attr.aria-label]="'Xóa loại vé thứ ' + (index + 1)"
+          [disabled]="ticketTypes.length === 1"
+          (click)="removeTicketType(index)"
+        >
+          <app-icon name="trash"></app-icon>
+        </button>
+      </ng-container>
+    </div>
+
+    <p class="event-form__error" *ngIf="ticketTypesError" role="alert">{{ ticketTypesError }}</p>
+
+    <button
+      app-button
+      variant="secondary"
+      size="sm"
+      type="button"
+      class="event-form__add"
+      [disabled]="ticketTypes.length >= maxTicketTypes"
+      (click)="addTicketType()"
+    >
+      <app-icon name="plus"></app-icon> Thêm loại vé
+    </button>
+  </fieldset>
+
+  <p class="event-form__error" *ngIf="saveFailed" role="alert">Không lưu được sự kiện. Vui lòng thử lại.</p>
+
+  <div class="event-form__actions">
+    <button app-button variant="secondary" type="button" (click)="cancel()">Hủy</button>
+    <button app-button type="submit" class="event-form__submit" [disabled]="saving">
+      {{ saving ? 'Đang lưu…' : 'Lưu sự kiện' }}
+    </button>
+  </div>
+</form>
