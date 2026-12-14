@@ -9,6 +9,21 @@
   <app-input class="header__search" icon="search" type="search" placeholder="Tìm sự kiện, đơn hàng…"></app-input>
 
   <div class="header__actions">
+    <!-- Bọc số vé trong object: số 0 là falsy nên *ngIf="... as quantity" sẽ ẩn mất nút khi giỏ trống. -->
+    <ng-container *ngIf="{ quantity: (cartQuantity$ | async) ?? 0 } as cart">
+      <button
+        app-button
+        variant="ghost"
+        iconOnly
+        type="button"
+        class="header__cart"
+        [attr.aria-label]="'Giỏ vé, ' + cart.quantity + ' vé'"
+        (click)="openCart()"
+      >
+        <app-icon name="cart"></app-icon>
+        <span class="header__cart-badge" aria-hidden="true" *ngIf="cart.quantity > 0">{{ cart.quantity }}</span>
+      </button>
+    </ng-container>
     <button app-button variant="ghost" iconOnly type="button" class="header__has-news" aria-label="Thông báo">
       <app-icon name="bell"></app-icon>
     </button>
@@ -18,3 +33,8 @@
     <app-user-avatar [name]="user.name"></app-user-avatar>
   </div>
 </header>
+
+<app-modal [open]="cartOpen" heading="Giỏ vé" size="lg" (closed)="closeCart()">
+  <app-cart-summary></app-cart-summary>
+  <button modal-footer app-button variant="secondary" type="button" (click)="closeCart()">Đóng</button>
+</app-modal>

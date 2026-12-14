@@ -3,8 +3,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
+import { CartModule } from '../../cart/cart.module';
+import { CartStore } from '../../cart/cart.store';
+import { TicketEvent } from '../../events/ticket-event.model';
 import { SharedModule } from '../../shared/shared.module';
 import { HeaderComponent } from './header.component';
+
+const CONCERT: TicketEvent = { id: 'event-1', name: 'Đêm nhạc thử', startsAt: '2027-01-15T19:30:00', venue: 'Nhà hát Lớn', price: 800000 };
 
 @Component({ template: '' })
 class BlankPageComponent { }
@@ -18,6 +23,7 @@ describe('HeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         SharedModule,
+        CartModule,
         RouterTestingModule.withRoutes([
           { path: 'orders', title: 'Đơn hàng', component: BlankPageComponent },
           { path: 'users', title: 'Người dùng', component: BlankPageComponent }
@@ -58,5 +64,43 @@ describe('HeaderComponent', () => {
     element.querySelector<HTMLButtonElement>('[aria-label="Ẩn hoặc hiện menu"]')?.click();
 
     expect(toggleCount).toBe(1);
+  });
+
+  // ---- Giỏ vé ----
+
+  it('should hide the cart badge while the cart is empty', () => {
+    fixture.detectChanges();
+
+    expect(element.querySelector('.header__cart-badge')).toBeNull();
+    expect(element.querySelector('.header__cart')?.getAttribute('aria-label')).toBe('Giỏ vé, 0 vé');
+  });
+
+  it('should show how many tickets are in the cart', () => {
+    const cart = TestBed.inject(CartStore);
+    cart.add(CONCERT);
+    cart.add(CONCERT);
+
+    fixture.detectChanges();
+
+    expect(element.querySelector('.header__cart-badge')?.textContent?.trim()).toBe('2');
+  });
+
+  it('should update the badge when a ticket is added after the header is shown', () => {
+    fixture.detectChanges();
+
+    TestBed.inject(CartStore).add(CONCERT);
+    fixture.detectChanges();
+
+    expect(element.querySelector('.header__cart-badge')?.textContent?.trim()).toBe('1');
+  });
+
+  it('should open the cart in a modal when the cart button is clicked', () => {
+    fixture.detectChanges();
+
+    element.querySelector<HTMLButtonElement>('.header__cart')?.click();
+    fixture.detectChanges();
+
+    expect(element.querySelector('.modal__heading')?.textContent).toContain('Giỏ vé');
+    expect(element.querySelector('app-cart-summary')).not.toBeNull();
   });
 });
