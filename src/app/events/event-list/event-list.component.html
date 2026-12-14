@@ -8,7 +8,14 @@
       ngModel
       (ngModelChange)="onSearchChange($event)"
     ></app-input>
+    <button app-button type="button" class="event-list__create" (click)="openCreateForm()">
+      <app-icon name="plus"></app-icon> Tạo sự kiện
+    </button>
   </div>
+
+  <p class="event-list__notice" *ngIf="lastCreatedEvent" role="status">
+    Đã tạo sự kiện <strong>{{ lastCreatedEvent.name }}</strong>.
+  </p>
 
   <p class="event-list__selected" *ngIf="selectedEvent">
     Bạn đã chọn: <strong>{{ selectedEvent.name }}</strong>
@@ -50,4 +57,9 @@
 
   <button modal-footer app-button variant="secondary" type="button" (click)="closeDetails()">Đóng</button>
   <button modal-footer app-button type="button" (click)="viewingEvent && buyFromDetails(viewingEvent)">Mua vé</button>
+</app-modal>
+
+<app-modal [open]="creating" heading="Tạo sự kiện" size="lg" (closed)="closeCreateForm()">
+  <!-- *ngIf: mỗi lần mở là một form mới, không còn dữ liệu của lần trước. -->
+  <app-event-form *ngIf="creating" (created)="onEventCreated($event)" (cancelled)="closeCreateForm()"></app-event-form>
 </app-modal>

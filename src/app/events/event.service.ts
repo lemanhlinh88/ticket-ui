@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { CreateEventRequest } from './create-event-request.model';
 import { TicketEvent } from './ticket-event.model';
 
 /** Đường dẫn API sự kiện. Khi chạy `npm start`, proxy.conf.js chuyển /api sang ticket-api (cổng 5180). */
@@ -20,5 +21,10 @@ export class EventService {
     const keyword = search.trim();
     const params = keyword ? new HttpParams().set('search', keyword) : undefined;
     return this.http.get<TicketEvent[]>(EVENTS_API_URL, { params });
+  }
+
+  /** Tạo sự kiện mới. API trả 201 kèm sự kiện vừa tạo (có id do server sinh). */
+  create(request: CreateEventRequest): Observable<TicketEvent> {
+    return this.http.post<TicketEvent>(EVENTS_API_URL, request);
   }
 }

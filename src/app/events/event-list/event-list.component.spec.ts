@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { SharedModule } from '../../shared/shared.module';
 import { EventCardComponent } from '../event-card/event-card.component';
 import { EventDetailsComponent } from '../event-details/event-details.component';
+import { EventFormComponent } from '../event-form/event-form.component';
 import { EventService } from '../event.service';
 import { TicketEvent } from '../ticket-event.model';
 import { EventListComponent, SEARCH_DEBOUNCE_MS } from './event-list.component';
@@ -21,12 +22,12 @@ describe('EventListComponent', () => {
 
   beforeEach(async () => {
     spyOn(console, 'log');
-    eventService = jasmine.createSpyObj<EventService>('EventService', ['getEvents']);
+    eventService = jasmine.createSpyObj<EventService>('EventService', ['getEvents', 'create']);
     eventService.getEvents.and.returnValue(of(EVENTS));
 
     await TestBed.configureTestingModule({
-      imports: [SharedModule, FormsModule],
-      declarations: [EventListComponent, EventCardComponent, EventDetailsComponent],
+      imports: [SharedModule, FormsModule, ReactiveFormsModule],
+      declarations: [EventListComponent, EventCardComponent, EventDetailsComponent, EventFormComponent],
       providers: [{ provide: EventService, useValue: eventService }]
     }).compileComponents();
 
@@ -211,5 +212,38 @@ describe('EventListComponent', () => {
 
     expect(element.querySelector('[role="dialog"]')).toBeNull();
     expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
+  });
+
+  // ---- Tạo sự kiện ----
+
+  it('should open the create form in a modal', () => {
+    fixture.detectChanges();
+
+    click('.event-list__create');
+
+    expect(element.querySelector('.modal__heading')?.textContent).toContain('Tạo sự kiện');
+    expect(element.querySelector('app-event-form')).not.toBeNull();
+  });
+
+  it('should close the modal, show a notice and reload the list after an event is created', () => {
+    fixture.detectChanges();
+    click('.event-list__create');
+    eventService.getEvents.calls.reset();
+
+    fixture.componentInstance.onEventCreated(EVENTS[1]);
+    fixture.detectChanges();
+
+    expect(element.querySelector('app-event-form')).toBeNull();
+    expect(element.querySelector('.event-list__notice')?.textContent).toContain(EVENTS[1].name);
+    expect(eventService.getEvents).toHaveBeenCalledOnceWith('');
+  });
+
+  it('should close the create modal when the form is cancelled', () => {
+    fixture.detectChanges();
+    click('.event-list__create');
+
+    click('.event-form__actions button[type="button"]');
+
+    expect(element.querySelector('app-event-form')).toBeNull();
   });
 });

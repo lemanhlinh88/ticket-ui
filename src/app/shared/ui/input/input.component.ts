@@ -5,6 +5,11 @@ import { IconName } from '../../icon/icon-paths';
 
 let nextInputId = 0;
 
+export type InputType = 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'date' | 'datetime-local';
+
+/** Giá trị form nhận được: ô số trả number (ô trống là null), các ô khác trả chuỗi. */
+export type InputValue = string | number | null;
+
 /**
  * Ô nhập dùng chung, có nhãn, icon, gợi ý và lỗi.
  * Cài ControlValueAccessor nên dùng được với [(ngModel)] và formControlName (F5):
@@ -24,7 +29,7 @@ let nextInputId = 0;
 })
 export class InputComponent implements ControlValueAccessor {
   @Input() label = '';
-  @Input() type: 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'date' = 'text';
+  @Input() type: InputType = 'text';
   @Input() placeholder = '';
   @Input() icon?: IconName;
   @Input() hint = '';
@@ -36,13 +41,14 @@ export class InputComponent implements ControlValueAccessor {
   disabled = false;
 
   private readonly changeDetector = inject(ChangeDetectorRef);
-  private notifyChange: (value: string) => void = () => undefined;
+  private notifyChange: (value: InputValue) => void = () => undefined;
   private notifyTouched: () => void = () => undefined;
 
   // ---- Người dùng gõ → báo cho form ----
   onInput(event: Event): void {
-    this.value = (event.target as HTMLInputElement).value;
-    this.notifyChange(this.value);
+    const input = event.target as HTMLInputElement;
+    this.value = input.value;
+    this.notifyChange(this.toFormValue(input));
   }
 
   onBlur(): void {
@@ -50,12 +56,12 @@ export class InputComponent implements ControlValueAccessor {
   }
 
   // ---- Form đổi giá trị → hiện lên ô (ControlValueAccessor) ----
-  writeValue(value: string | null): void {
-    this.value = value ?? '';
+  writeValue(value: InputValue): void {
+    this.value = value === null || value === undefined ? '' : String(value);
     this.changeDetector.markForCheck();
   }
 
-  registerOnChange(callback: (value: string) => void): void {
+  registerOnChange(callback: (value: InputValue) => void): void {
     this.notifyChange = callback;
   }
 
@@ -66,5 +72,13 @@ export class InputComponent implements ControlValueAccessor {
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
     this.changeDetector.markForCheck();
+  }
+
+  /** Ô số trả về number để validator min/max so sánh đúng; ô trống hoặc gõ dở ("1e") là null. */
+  private toFormValue(input: HTMLInputElement): InputValue {
+    if (this.type !== 'number') {
+      return input.value;
+    }
+    return Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
   }
 }

@@ -9,12 +9,14 @@ import { InputComponent } from './input.component';
   template: `
     <app-input id="bound" label="Tên sự kiện" [(ngModel)]="name" [disabled]="locked"></app-input>
     <app-input id="invalid" label="Email" hint="Gợi ý" [error]="emailError"></app-input>
+    <app-input id="amount" label="Giá" type="number" [(ngModel)]="price"></app-input>
   `
 })
 class InputHostComponent {
   name = 'Ban đầu';
   locked = false;
   emailError = '';
+  price: number | null = 5;
 }
 
 describe('InputComponent', () => {
@@ -54,6 +56,28 @@ describe('InputComponent', () => {
     input.dispatchEvent(new Event('input'));
 
     expect(host.name).toBe('Đêm nhạc');
+  }));
+
+  it('should give the form a number from a number box', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    const input = nativeInput('amount');
+
+    input.value = '250000';
+    input.dispatchEvent(new Event('input'));
+
+    expect(host.price).toBe(250000);
+  }));
+
+  it('should give the form null when a number box is cleared', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    const input = nativeInput('amount');
+
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+
+    expect(host.price).toBeNull();
   }));
 
   it('should disable the box when the form disables it', fakeAsync(() => {
