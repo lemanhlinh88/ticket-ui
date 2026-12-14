@@ -12,6 +12,7 @@ import {
   switchMap
 } from 'rxjs';
 
+import { CartStore, MAX_TICKETS_PER_EVENT } from '../../cart/cart.store';
 import { EventService } from '../event.service';
 import { TicketEvent } from '../ticket-event.model';
 
@@ -34,6 +35,9 @@ export interface EventListState {
 })
 export class EventListComponent {
   private readonly eventService = inject(EventService);
+  private readonly cartStore = inject(CartStore);
+
+  readonly maxTicketsPerEvent = MAX_TICKETS_PER_EVENT;
 
   /** Mỗi lần gõ phím đẩy chữ mới vào đây. */
   private readonly searchTerms = new Subject<string>();
@@ -58,6 +62,8 @@ export class EventListComponent {
   ]).pipe(switchMap(([keyword]) => this.loadEvents(keyword)));
 
   selectedEvent: TicketEvent | null = null;
+  /** Lần bấm "Mua vé" gần nhất có thêm được vé không; false là sự kiện đã đủ số vé tối đa trong giỏ. */
+  lastAddSucceeded = true;
   /** Sự kiện đang mở trong modal chi tiết; null là modal đóng. */
   viewingEvent: TicketEvent | null = null;
   /** Modal tạo sự kiện đang mở. */
@@ -89,8 +95,10 @@ export class EventListComponent {
     this.reloadRequests.next();
   }
 
+  /** "Mua vé": thêm một vé vào giỏ dùng chung (CartStore), số trên header tự tăng theo. */
   onBuy(event: TicketEvent): void {
     this.selectedEvent = event;
+    this.lastAddSucceeded = this.cartStore.add(event);
   }
 
   openDetails(event: TicketEvent): void {

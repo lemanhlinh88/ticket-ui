@@ -1,0 +1,75 @@
+<ng-container *ngIf="cart$ | async as cart">
+  <p class="cart-summary__empty" *ngIf="cart.items.length === 0; else cartItems">
+    Giỏ vé đang trống. Bấm "Mua vé" ở một sự kiện để thêm vé.
+  </p>
+
+  <ng-template #cartItems>
+    <ul class="cart-summary__items">
+      <li class="cart-summary__item" *ngFor="let item of cart.items; trackBy: trackByEventId">
+        <div class="cart-summary__info">
+          <strong class="cart-summary__name">{{ item.eventName }}</strong>
+          <span class="cart-summary__meta">
+            {{ item.startsAt | date: 'dd/MM/yyyy HH:mm' }} ·
+            <ng-container *ngIf="item.unitPrice > 0; else freeTicket">{{ item.unitPrice | currency: 'VND' }}/vé</ng-container>
+            <ng-template #freeTicket>Miễn phí</ng-template>
+          </span>
+        </div>
+
+        <div class="cart-summary__quantity">
+          <button
+            app-button
+            variant="secondary"
+            size="sm"
+            iconOnly
+            type="button"
+            class="cart-summary__decrease"
+            [attr.aria-label]="'Bớt một vé ' + item.eventName"
+            (click)="decrease(item)"
+          >
+            <app-icon name="minus"></app-icon>
+          </button>
+          <span class="cart-summary__count">{{ item.quantity }}</span>
+          <button
+            app-button
+            variant="secondary"
+            size="sm"
+            iconOnly
+            type="button"
+            class="cart-summary__increase"
+            [attr.aria-label]="'Thêm một vé ' + item.eventName"
+            [disabled]="item.quantity >= maxTicketsPerEvent"
+            (click)="increase(item)"
+          >
+            <app-icon name="plus"></app-icon>
+          </button>
+        </div>
+
+        <span class="cart-summary__subtotal">{{ item.unitPrice * item.quantity | currency: 'VND' }}</span>
+
+        <button
+          app-button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          type="button"
+          class="cart-summary__remove"
+          [attr.aria-label]="'Bỏ ' + item.eventName + ' khỏi giỏ'"
+          (click)="remove(item)"
+        >
+          <app-icon name="trash"></app-icon>
+        </button>
+      </li>
+    </ul>
+
+    <p class="cart-summary__limit">Mỗi sự kiện mua tối đa {{ maxTicketsPerEvent }} vé.</p>
+
+    <div class="cart-summary__footer">
+      <button app-button variant="secondary" size="sm" type="button" class="cart-summary__clear" (click)="clear()">
+        Xóa hết
+      </button>
+      <p class="cart-summary__total">
+        {{ cart.totalQuantity }} vé · Tổng <strong>{{ cart.totalPrice | currency: 'VND' }}</strong>
+      </p>
+    </div>
+  </ng-template>
+</ng-container>

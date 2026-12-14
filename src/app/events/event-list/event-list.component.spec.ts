@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
+import { CartStore, MAX_TICKETS_PER_EVENT } from '../../cart/cart.store';
 import { SharedModule } from '../../shared/shared.module';
 import { EventCardComponent } from '../event-card/event-card.component';
 import { EventDetailsComponent } from '../event-details/event-details.component';
@@ -176,6 +177,37 @@ describe('EventListComponent', () => {
     click('.event-card__buy');
 
     expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
+  });
+
+  // ---- Giỏ vé ----
+
+  it('should put one ticket in the cart when "Mua vé" is clicked', () => {
+    fixture.detectChanges();
+
+    click('.event-card__buy');
+
+    const cart = TestBed.inject(CartStore);
+    expect(cart.items.map(item => [item.eventId, item.quantity])).toEqual([[EVENTS[0].id, 1]]);
+  });
+
+  it('should say the ticket was added to the cart', () => {
+    fixture.detectChanges();
+
+    click('.event-card__buy');
+
+    expect(element.querySelector('.event-list__selected')?.textContent).toContain('vào giỏ');
+  });
+
+  it('should say the cart is full when the event already has the maximum tickets', () => {
+    const cart = TestBed.inject(CartStore);
+    cart.add(EVENTS[0]);
+    cart.setQuantity(EVENTS[0].id, MAX_TICKETS_PER_EVENT);
+    fixture.detectChanges();
+
+    click('.event-card__buy');
+
+    expect(element.querySelector('.event-list__selected')?.textContent).toContain('không thêm được nữa');
+    expect(cart.items[0].quantity).toBe(MAX_TICKETS_PER_EVENT);
   });
 
   it('should keep the details modal closed at first', () => {

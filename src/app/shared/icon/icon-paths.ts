@@ -19,6 +19,7 @@ export const ICON_PATHS = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   layers: ['M12 3l9 5l-9 5l-9-5z', 'M3 13l9 5l9-5'],
   plus: ['M12 5v14', 'M5 12h14'],
+  minus: ['M5 12h14'],
   trash: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3']
 } as const;
 

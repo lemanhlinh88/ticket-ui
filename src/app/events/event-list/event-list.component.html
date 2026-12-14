@@ -17,8 +17,13 @@
     Đã tạo sự kiện <strong>{{ lastCreatedEvent.name }}</strong>.
   </p>
 
-  <p class="event-list__selected" *ngIf="selectedEvent">
-    Bạn đã chọn: <strong>{{ selectedEvent.name }}</strong>
+  <p class="event-list__selected" *ngIf="selectedEvent" role="status">
+    <ng-container *ngIf="lastAddSucceeded; else cartFull">
+      Đã thêm một vé <strong>{{ selectedEvent.name }}</strong> vào giỏ.
+    </ng-container>
+    <ng-template #cartFull>
+      Giỏ đã có đủ {{ maxTicketsPerEvent }} vé <strong>{{ selectedEvent.name }}</strong>, không thêm được nữa.
+    </ng-template>
   </p>
 
   <ng-container *ngIf="state$ | async as state">
