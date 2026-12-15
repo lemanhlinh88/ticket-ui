@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { NzTableSortFn } from 'ng-zorro-antd/table';
 import {
   Observable,
   Subject,
@@ -19,6 +20,12 @@ import { TicketEvent } from '../ticket-event.model';
 /** Chờ người dùng ngừng gõ bao lâu (ms) mới gọi API. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
+/** Số dòng mỗi trang khi xem dạng bảng. */
+export const EVENT_TABLE_PAGE_SIZE = 10;
+
+/** Xem dạng thẻ (lưới nz-card) hoặc dạng bảng (nz-table). */
+export type EventViewMode = 'cards' | 'table';
+
 /** Mọi thứ template cần để vẽ danh sách, gom vào một object để dùng một async pipe duy nhất. */
 export interface EventListState {
   status: 'loading' | 'loaded' | 'error';
@@ -27,7 +34,7 @@ export interface EventListState {
   keyword: string;
 }
 
-/** Trang danh sách sự kiện: tìm kiếm qua API, chọn sự kiện, xem chi tiết trong modal. */
+/** Trang danh sách sự kiện: tìm kiếm qua API, xem dạng thẻ hoặc bảng, chọn sự kiện, xem chi tiết trong modal. */
 @Component({
   selector: 'app-event-list',
   templateUrl: './event-list.component.html',
@@ -38,6 +45,11 @@ export class EventListComponent {
   private readonly cartStore = inject(CartStore);
 
   readonly maxTicketsPerEvent = MAX_TICKETS_PER_EVENT;
+  readonly pageSize = EVENT_TABLE_PAGE_SIZE;
+
+  /** Hàm so sánh cho cột của bảng: nz-table gọi khi người dùng bấm tiêu đề cột để sắp xếp. */
+  readonly sortByStartsAt: NzTableSortFn<TicketEvent> = (a, b) => a.startsAt.localeCompare(b.startsAt);
+  readonly sortByPrice: NzTableSortFn<TicketEvent> = (a, b) => a.price - b.price;
 
   /** Mỗi lần gõ phím đẩy chữ mới vào đây. */
   private readonly searchTerms = new Subject<string>();
@@ -60,6 +72,8 @@ export class EventListComponent {
     this.keyword$,
     this.reloadRequests.pipe(startWith(undefined))
   ]).pipe(switchMap(([keyword]) => this.loadEvents(keyword)));
+
+  viewMode: EventViewMode = 'cards';
 
   selectedEvent: TicketEvent | null = null;
   /** Lần bấm "Mua vé" gần nhất có thêm được vé không; false là sự kiện đã đủ số vé tối đa trong giỏ. */

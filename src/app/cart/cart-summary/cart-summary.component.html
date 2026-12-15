@@ -1,7 +1,14 @@
+<!--
+  Giỏ chỉ có vài dòng nên dùng danh sách tự dựng + nz-button, không dùng nz-table:
+  giỏ nằm trên header (nạp ngay khi mở app), nz-table kéo theo phân trang, dropdown, checkbox…
+  làm bundle chính nặng thêm vài trăm KB. Bảng có phân trang, sắp xếp thì xem trang Sự kiện → Bảng.
+-->
 <ng-container *ngIf="cart$ | async as cart">
-  <p class="cart-summary__empty" *ngIf="cart.items.length === 0; else cartItems">
-    Giỏ vé đang trống. Bấm "Mua vé" ở một sự kiện để thêm vé.
-  </p>
+  <nz-empty
+    *ngIf="cart.items.length === 0; else cartItems"
+    class="cart-summary__empty"
+    nzNotFoundContent='Giỏ vé đang trống. Bấm "Mua vé" ở một sự kiện để thêm vé.'
+  ></nz-empty>
 
   <ng-template #cartItems>
     <ul class="cart-summary__items">
@@ -17,46 +24,44 @@
 
         <div class="cart-summary__quantity">
           <button
-            app-button
-            variant="secondary"
-            size="sm"
-            iconOnly
+            nz-button
+            nzSize="small"
+            nzShape="circle"
             type="button"
             class="cart-summary__decrease"
             [attr.aria-label]="'Bớt một vé ' + item.eventName"
             (click)="decrease(item)"
           >
-            <app-icon name="minus"></app-icon>
+            <span nz-icon nzType="minus"></span>
           </button>
           <span class="cart-summary__count">{{ item.quantity }}</span>
           <button
-            app-button
-            variant="secondary"
-            size="sm"
-            iconOnly
+            nz-button
+            nzSize="small"
+            nzShape="circle"
             type="button"
             class="cart-summary__increase"
             [attr.aria-label]="'Thêm một vé ' + item.eventName"
             [disabled]="item.quantity >= maxTicketsPerEvent"
             (click)="increase(item)"
           >
-            <app-icon name="plus"></app-icon>
+            <span nz-icon nzType="plus"></span>
           </button>
         </div>
 
         <span class="cart-summary__subtotal">{{ item.unitPrice * item.quantity | currency: 'VND' }}</span>
 
         <button
-          app-button
-          variant="ghost"
-          size="sm"
-          iconOnly
+          nz-button
+          nzType="text"
+          nzDanger
+          nzSize="small"
           type="button"
           class="cart-summary__remove"
           [attr.aria-label]="'Bỏ ' + item.eventName + ' khỏi giỏ'"
           (click)="remove(item)"
         >
-          <app-icon name="trash"></app-icon>
+          <span nz-icon nzType="delete"></span>
         </button>
       </li>
     </ul>
@@ -64,9 +69,7 @@
     <p class="cart-summary__limit">Mỗi sự kiện mua tối đa {{ maxTicketsPerEvent }} vé.</p>
 
     <div class="cart-summary__footer">
-      <button app-button variant="secondary" size="sm" type="button" class="cart-summary__clear" (click)="clear()">
-        Xóa hết
-      </button>
+      <button nz-button nzDanger nzSize="small" type="button" class="cart-summary__clear" (click)="clear()">Xóa hết</button>
       <p class="cart-summary__total">
         {{ cart.totalQuantity }} vé · Tổng <strong>{{ cart.totalPrice | currency: 'VND' }}</strong>
       </p>

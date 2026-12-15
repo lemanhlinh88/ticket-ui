@@ -34,7 +34,12 @@
   </div>
 </header>
 
-<app-modal [open]="cartOpen" heading="Giỏ vé" size="lg" (closed)="closeCart()">
-  <app-cart-summary></app-cart-summary>
-  <button modal-footer app-button variant="secondary" type="button" (click)="closeCart()">Đóng</button>
-</app-modal>
+<!-- Khung header (nút, ô tìm kiếm) sẽ làm lại bằng ng-alain ở F8; F7 chỉ đổi modal giỏ vé sang nz-modal. -->
+<nz-modal [nzVisible]="cartOpen" nzTitle="Giỏ vé" nzWidth="720px" [nzFooter]="cartFooter" (nzOnCancel)="closeCart()">
+  <ng-container *nzModalContent>
+    <app-cart-summary></app-cart-summary>
+  </ng-container>
+</nz-modal>
+<ng-template #cartFooter>
+  <button nz-button type="button" class="header__cart-close" (click)="closeCart()">Đóng</button>
+</ng-template>

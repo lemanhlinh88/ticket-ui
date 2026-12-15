@@ -1,5 +1,7 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
@@ -22,6 +24,7 @@ describe('HeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        NoopAnimationsModule,
         SharedModule,
         CartModule,
         RouterTestingModule.withRoutes([
@@ -100,7 +103,9 @@ describe('HeaderComponent', () => {
     element.querySelector<HTMLButtonElement>('.header__cart')?.click();
     fixture.detectChanges();
 
-    expect(element.querySelector('.modal__heading')?.textContent).toContain('Giỏ vé');
-    expect(element.querySelector('app-cart-summary')).not.toBeNull();
+    // nz-modal vẽ hộp thoại vào overlay ở cuối <body>, không nằm trong element của header.
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    expect(overlay.querySelector('.ant-modal-title')?.textContent).toContain('Giỏ vé');
+    expect(overlay.querySelector('app-cart-summary')).not.toBeNull();
   });
 });

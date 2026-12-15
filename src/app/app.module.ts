@@ -4,6 +4,7 @@ import localeVi from '@angular/common/locales/vi';
 import { LOCALE_ID, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { environment } from '../environments/environment';
 import { AppRoutingModule } from './app-routing.module';
@@ -24,6 +25,8 @@ registerLocaleData(localeVi);
   ],
   imports: [
     BrowserModule,
+    // ng-zorro cần animation cho modal, thông báo lỗi của form, lịch chọn ngày…
+    BrowserAnimationsModule,
     HttpClientModule,
     FormsModule,
     AppRoutingModule,

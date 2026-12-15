@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SharedModule } from '../../shared/shared.module';
+import { EVENTS_ZORRO_MODULES } from '../events-zorro';
 import { TicketEvent } from '../ticket-event.model';
 import { EventDetailsComponent } from './event-details.component';
 
@@ -17,6 +19,7 @@ describe('EventDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedModule, ...EVENTS_ZORRO_MODULES],
       declarations: [EventDetailsComponent]
     }).compileComponents();
 

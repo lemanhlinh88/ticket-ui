@@ -1,13 +1,22 @@
-// Khung, viền, nút đã do app-card và app-button lo. Ở đây chỉ sắp xếp nội dung bên trong.
+// Khung, bóng, hàng nút đã do nz-card lo. Ở đây chỉ sắp xếp nội dung bên trong và viền khi được chọn.
 :host {
   display: block;
 }
 
 .event-card {
+  height: 100%;
+  // Thẻ trong lưới cao bằng nhau; nội dung co giãn để hàng nút luôn nằm dưới đáy.
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  height: 100%;
+
+  ::ng-deep .ant-card-body {
+    flex: 1;
+  }
+
+  &--selected {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-ring);
+  }
 
   &__name {
     margin: 0 0 var(--space-sm);
@@ -35,20 +44,14 @@
   }
 
   &__info {
-    margin: 0;
+    margin: 0 0 var(--space-xs);
     color: var(--color-text-muted);
   }
 
   &__price {
-    margin: var(--space-sm) 0;
+    margin: var(--space-sm) 0 0;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     color: var(--color-primary);
-  }
-
-  &__actions {
-    display: flex;
-    gap: var(--space-sm);
-    margin-top: auto;
   }
 }

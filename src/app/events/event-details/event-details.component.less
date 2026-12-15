@@ -1,20 +1,9 @@
-.event-details {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 12px var(--space-lg);
-  margin: 0;
+// Khung bảng do nz-descriptions lo. Cột tên trường để vừa chữ, không chiếm nửa bảng.
+:host ::ng-deep .ant-descriptions-item-label {
+  width: 120px;
+}
 
-  dt {
-    color: var(--color-text-muted);
-  }
-
-  dd {
-    margin: 0;
-    word-break: break-word;
-  }
-
-  &__price {
-    font-weight: var(--font-weight-bold);
-    color: var(--color-primary);
-  }
+.event-details__price {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
 }

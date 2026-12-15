@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharedModule } from '../../shared/shared.module';
+import { EVENTS_ZORRO_MODULES } from '../events-zorro';
 import { TicketEvent } from '../ticket-event.model';
 import { EventCardComponent } from './event-card.component';
 
@@ -19,7 +20,7 @@ describe('EventCardComponent', () => {
   beforeEach(async () => {
     spyOn(console, 'log');
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
+      imports: [SharedModule, ...EVENTS_ZORRO_MODULES],
       declarations: [EventCardComponent]
     }).compileComponents();
 
@@ -79,6 +80,6 @@ describe('EventCardComponent', () => {
   it('should highlight the card when selected', () => {
     renderCard(PAID_EVENT, true);
 
-    expect(element.querySelector('.card')?.classList).toContain('card--highlighted');
+    expect(element.querySelector('.event-card')?.classList).toContain('event-card--selected');
   });
 });
