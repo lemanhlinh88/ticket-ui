@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -24,7 +25,7 @@ type TicketTypeForm = FormGroup<{
 
 /**
  * Form tạo sự kiện (Reactive Forms). Tự gọi API tạo; thành công thì phát `created`, bấm Hủy thì phát `cancelled`.
- * Cha nên tạo form mới mỗi lần mở (dùng *ngIf), để form luôn bắt đầu trống.
+ * Cha nên tạo form mới mỗi lần mở (dùng *ngIf hoặc *nzModalContent), để form luôn bắt đầu trống.
  */
 @Component({
   selector: 'app-event-form',
@@ -42,7 +43,8 @@ export class EventFormComponent {
 
   readonly form = this.formBuilder.group({
     name: ['', [Validators.required, notBlank, Validators.maxLength(EVENT_NAME_MAX_LENGTH)]],
-    startsAt: ['', [Validators.required, futureDateTime()]],
+    // nz-date-picker làm việc với Date; null là chưa chọn.
+    startsAt: this.formBuilder.control<Date | null>(null, [Validators.required, futureDateTime()]),
     venue: ['', [Validators.required, notBlank, Validators.maxLength(VENUE_MAX_LENGTH)]],
     ticketTypes: this.formBuilder.array<TicketTypeForm>([this.createTicketTypeRow()], [minItems(1), uniqueValues('name')])
   });
@@ -74,6 +76,25 @@ export class EventFormComponent {
     }
     return validationMessage(control.errors);
   }
+
+  /** Trạng thái cho `nzValidateStatus` của nz-form-control: 'error' khi ô đang có lỗi cần hiện. */
+  statusOf(control: AbstractControl): 'error' | '' {
+    return this.errorOf(control) ? 'error' : '';
+  }
+
+  /** Lịch của nz-date-picker làm mờ các ngày đã qua. Giờ đã qua trong hôm nay do validator futureDateTime chặn. */
+  readonly isPastDay = (day: Date): boolean => {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return day.getTime() < startOfToday.getTime();
+  };
+
+  /** nz-input-number hiện 300000 thành "300.000". */
+  readonly formatThousands = (value: number | string): string =>
+    value === '' || value === null || value === undefined ? '' : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  /** Ngược lại với formatThousands: bỏ dấu chấm để nz-input-number đọc ra số. */
+  readonly parseThousands = (text: string): string => text.replace(/\./g, '');
 
   /** Lỗi của cả danh sách loại vé (thiếu loại vé, trùng tên) — không thuộc riêng ô nào. */
   get ticketTypesError(): string {
@@ -140,7 +161,10 @@ export class EventFormComponent {
     });
   }
 
-  /** Đổi giá trị form (đã hợp lệ) thành dữ liệu gửi API: bỏ khoảng trắng thừa, thêm giây cho giờ bắt đầu. */
+  /**
+   * Đổi giá trị form (đã hợp lệ) thành dữ liệu gửi API: bỏ khoảng trắng thừa, đổi Date thành giờ địa phương
+   * dạng "2027-06-01T10:00:00". Giây luôn là 00 vì lịch chỉ cho chọn tới phút.
+   */
   private toRequest(): CreateEventRequest {
     const value = this.form.getRawValue();
     const ticketTypes: TicketTypeInput[] = value.ticketTypes.map(row => ({
@@ -151,7 +175,7 @@ export class EventFormComponent {
 
     return {
       name: value.name.trim(),
-      startsAt: `${value.startsAt}:00`,
+      startsAt: formatDate(value.startsAt ?? new Date(), "yyyy-MM-dd'T'HH:mm':00'", 'en-US'),
       venue: value.venue.trim(),
       price: Math.min(...ticketTypes.map(ticketType => ticketType.price)),
       ticketTypes

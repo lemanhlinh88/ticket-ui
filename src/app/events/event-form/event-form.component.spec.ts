@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Subject, of, throwError } from 'rxjs';
 
 import { SharedModule } from '../../shared/shared.module';
 import { EventService } from '../event.service';
+import { EVENTS_ZORRO_MODULES } from '../events-zorro';
 import { TicketEvent } from '../ticket-event.model';
 import { EventFormComponent, MAX_TICKET_TYPES } from './event-form.component';
 
@@ -20,7 +22,7 @@ describe('EventFormComponent', () => {
     eventService.create.and.returnValue(of(CREATED));
 
     await TestBed.configureTestingModule({
-      imports: [SharedModule, ReactiveFormsModule],
+      imports: [NoopAnimationsModule, SharedModule, ...EVENTS_ZORRO_MODULES, ReactiveFormsModule],
       declarations: [EventFormComponent],
       providers: [{ provide: EventService, useValue: eventService }]
     }).compileComponents();
@@ -32,7 +34,7 @@ describe('EventFormComponent', () => {
   });
 
   function fillValidForm(): void {
-    component.form.patchValue({ name: '  Đêm nhạc  ', startsAt: '2099-06-01T19:30', venue: 'Huế' });
+    component.form.patchValue({ name: '  Đêm nhạc  ', startsAt: new Date(2099, 5, 1, 19, 30, 45), venue: 'Huế' });
     component.ticketTypes.at(0).patchValue({ name: 'Vé thường', price: 300000, quantity: 100 });
   }
 
@@ -42,7 +44,7 @@ describe('EventFormComponent', () => {
   }
 
   function errorTexts(): string[] {
-    return Array.from(element.querySelectorAll('.field__error, .event-form__error')).map(node => node.textContent!.trim());
+    return Array.from(element.querySelectorAll('.ant-form-item-explain-error, .event-form__error')).map(node => node.textContent!.trim());
   }
 
   it('should start with one empty ticket type row', () => {
@@ -71,7 +73,7 @@ describe('EventFormComponent', () => {
 
   it('should reject a start time in the past', () => {
     fillValidForm();
-    component.form.controls.startsAt.setValue('2000-01-01T08:00');
+    component.form.controls.startsAt.setValue(new Date(2000, 0, 1, 8, 0));
 
     clickSave();
 
@@ -86,6 +88,28 @@ describe('EventFormComponent', () => {
 
     expect(errorTexts()).toContain('Phải từ 0 trở lên.');
     expect(errorTexts()).toContain('Phải là số nguyên.');
+  });
+
+  it('should mark only the invalid fields red after saving', () => {
+    fillValidForm();
+    component.form.controls.venue.setValue('');
+
+    clickSave();
+
+    expect(element.querySelectorAll('.ant-form-item-has-error').length).toBe(1);
+  });
+
+  it('should grey out days in the past on the calendar', () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    expect(component.isPastDay(yesterday)).toBeTrue();
+    expect(component.isPastDay(new Date())).toBeFalse();
+  });
+
+  it('should show prices with thousands separators and read them back as numbers', () => {
+    expect(component.formatThousands(1500000)).toBe('1.500.000');
+    expect(component.parseThousands('1.500.000')).toBe('1500000');
   });
 
   it('should add a ticket type row', () => {
@@ -128,7 +152,7 @@ describe('EventFormComponent', () => {
     expect(eventService.create).not.toHaveBeenCalled();
   });
 
-  it('should send trimmed values, seconds on the start time and the lowest price', () => {
+  it('should send trimmed values, the start time with zero seconds and the lowest price', () => {
     fillValidForm();
     component.addTicketType();
     component.ticketTypes.at(1).patchValue({ name: 'VIP', price: 900000, quantity: 20 });

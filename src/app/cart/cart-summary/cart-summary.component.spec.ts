@@ -2,6 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import localeVi from '@angular/common/locales/vi';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 import { TicketEvent } from '../../events/ticket-event.model';
 import { SharedModule } from '../../shared/shared.module';
@@ -20,7 +21,7 @@ describe('CartSummaryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedModule],
+      imports: [NoopAnimationsModule, SharedModule],
       declarations: [CartSummaryComponent],
       providers: [{ provide: LOCALE_ID, useValue: 'vi' }]
     }).compileComponents();

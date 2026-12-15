@@ -31,10 +31,18 @@ npm test
 - `overrides` trong `package.json` khóa `@types/node` ở bản 18. Bản mới dùng cú pháp TypeScript 4.8 không hiểu và làm build lỗi.
 - `skipLibCheck: true` trong `tsconfig.json` để bỏ qua kiểm tra kiểu của thư viện, giống các dự án ng-alain.
 
+## ng-zorro-antd (F7)
+
+- Trang sự kiện, form tạo sự kiện, modal chi tiết và giỏ vé dùng ng-zorro-antd 15. Trang sự kiện có hai kiểu xem: Thẻ (`nz-card`) và Bảng (`nz-table`, phân trang và sắp xếp ngay trên trình duyệt).
+- Theme nằm ở `src/styles/ng-zorro-theme.less`: chỉ nạp style của component đang dùng, rồi ghi đè biến LESS (`@primary-color`…) cho khớp `src/styles/tokens.less`. Đổi màu chính thì sửa cả hai file. Dùng component ng-zorro mới thì thêm `@import` style của nó vào file này.
+- Module nhẹ, dùng cả ở khung layout (button, icon, modal, empty), được export từ `SharedModule` (`src/app/shared/ng-zorro/shared-zorro.ts`). Module nặng chỉ trang sự kiện dùng nằm ở `src/app/events/events-zorro.ts`, để chúng vào chunk lazy-load chứ không vào bundle chính.
+- Icon nạp sẵn vào bundle (`src/app/shared/ng-zorro/ng-zorro-icons.ts`). Dùng icon mới thì thêm vào danh sách, nếu không trình duyệt sẽ báo lỗi 404 khi tải icon.
+- Ngân sách bundle ban đầu trong `angular.json` được nâng lên 1.5mb (cảnh báo) và 2mb (lỗi), vì CSS của ng-zorro và phần lõi modal/animation làm bundle tăng từ ~380 KB lên ~1,1 MB (khi tải về đã nén còn ~220 KB). Phân tích kỹ bundle để dành cho F33.
+- Khung layout (sidebar, header) và các component tự viết (`app-button`, `app-card`…) giữ nguyên. Tới F8 sẽ thay bằng ng-alain.
+
 ## Bước tiếp theo
 
-F1: thay `src/app/app.component.html` bằng trang danh sách sự kiện với dữ liệu cứng.
-F7–F8 mới thêm ng-zorro-antd và ng-alain (`ng add ng-alain@15`).
+F8: thay khung layout (sidebar, header, menu, breadcrumb) bằng ng-alain + @delon/theme (`ng add ng-alain@15`).
 
 ## Kế hoạch học
 

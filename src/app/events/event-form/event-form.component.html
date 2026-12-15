@@ -1,24 +1,41 @@
-<form class="event-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <app-input
-    label="Tên sự kiện"
-    formControlName="name"
-    placeholder="Ví dụ: Đêm nhạc mùa thu"
-    [error]="errorOf(form.controls.name)"
-  ></app-input>
+<!--
+  nz-form chỉ lo giao diện (nhãn, khoảng cách, chữ báo lỗi màu đỏ). Kiểm tra dữ liệu vẫn là Reactive Forms như F5.
+  Mỗi ô: nz-form-item > nz-form-label + nz-form-control. nz-form-control nhận:
+  - nzValidateStatus: 'error' thì tô đỏ ô; chuỗi rỗng thì bình thường.
+  - nzErrorTip: câu lỗi hiện dưới ô.
+  Cả hai lấy từ errorOf(), nên lỗi chỉ hiện khi đã chạm vào ô hoặc đã bấm Lưu, đúng quy tắc của F5.
+-->
+<form nz-form nzLayout="vertical" class="event-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <nz-form-item>
+    <nz-form-label nzFor="event-name" nzRequired>Tên sự kiện</nz-form-label>
+    <nz-form-control [nzValidateStatus]="statusOf(form.controls.name)" [nzErrorTip]="errorOf(form.controls.name)">
+      <input nz-input id="event-name" formControlName="name" placeholder="Ví dụ: Đêm nhạc mùa thu" />
+    </nz-form-control>
+  </nz-form-item>
 
   <div class="event-form__row">
-    <app-input
-      label="Bắt đầu lúc"
-      type="datetime-local"
-      formControlName="startsAt"
-      [error]="errorOf(form.controls.startsAt)"
-    ></app-input>
-    <app-input
-      label="Địa điểm"
-      formControlName="venue"
-      placeholder="Ví dụ: Nhà hát Lớn Hà Nội"
-      [error]="errorOf(form.controls.venue)"
-    ></app-input>
+    <nz-form-item>
+      <nz-form-label nzFor="event-starts-at" nzRequired>Bắt đầu lúc</nz-form-label>
+      <nz-form-control [nzValidateStatus]="statusOf(form.controls.startsAt)" [nzErrorTip]="errorOf(form.controls.startsAt)">
+        <!-- nz-date-picker trả về Date (không phải chuỗi như <input type="datetime-local"> ở F5). -->
+        <nz-date-picker
+          class="event-form__date"
+          nzId="event-starts-at"
+          formControlName="startsAt"
+          nzFormat="dd/MM/yyyy HH:mm"
+          nzPlaceHolder="Chọn ngày giờ"
+          [nzShowTime]="{ nzFormat: 'HH:mm' }"
+          [nzDisabledDate]="isPastDay"
+        ></nz-date-picker>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzFor="event-venue" nzRequired>Địa điểm</nz-form-label>
+      <nz-form-control [nzValidateStatus]="statusOf(form.controls.venue)" [nzErrorTip]="errorOf(form.controls.venue)">
+        <input nz-input id="event-venue" formControlName="venue" placeholder="Ví dụ: Nhà hát Lớn Hà Nội" />
+      </nz-form-control>
+    </nz-form-item>
   </div>
 
   <fieldset class="event-form__ticket-types">
@@ -30,37 +47,56 @@
       *ngFor="let row of ticketTypes.controls; let index = index; trackBy: trackByIndex"
     >
       <ng-container [formGroupName]="index">
-        <app-input
-          class="event-form__ticket-name"
-          label="Tên loại vé"
-          formControlName="name"
-          placeholder="Vé thường, VIP…"
-          [error]="ticketTypeNameError(row, index)"
-        ></app-input>
-        <app-input
-          label="Giá (₫)"
-          type="number"
-          formControlName="price"
-          placeholder="0 là miễn phí"
-          [error]="errorOf(row.controls.price)"
-        ></app-input>
-        <app-input
-          label="Số lượng"
-          type="number"
-          formControlName="quantity"
-          [error]="errorOf(row.controls.quantity)"
-        ></app-input>
+        <nz-form-item class="event-form__ticket-name">
+          <nz-form-label [nzFor]="'ticket-name-' + index" nzRequired>Tên loại vé</nz-form-label>
+          <nz-form-control
+            [nzValidateStatus]="ticketTypeNameError(row, index) ? 'error' : ''"
+            [nzErrorTip]="ticketTypeNameError(row, index)"
+          >
+            <input nz-input [id]="'ticket-name-' + index" formControlName="name" placeholder="Vé thường, VIP…" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label [nzFor]="'ticket-price-' + index" nzRequired>Giá (₫)</nz-form-label>
+          <nz-form-control [nzValidateStatus]="statusOf(row.controls.price)" [nzErrorTip]="errorOf(row.controls.price)">
+            <!-- nzFormatter/nzParser: hiện "300.000" cho dễ đọc nhưng giá trị của form vẫn là số 300000. -->
+            <nz-input-number
+              class="event-form__number"
+              [nzId]="'ticket-price-' + index"
+              formControlName="price"
+              nzPlaceHolder="0 là miễn phí"
+              [nzMin]="0"
+              [nzStep]="10000"
+              [nzFormatter]="formatThousands"
+              [nzParser]="parseThousands"
+            ></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label [nzFor]="'ticket-quantity-' + index" nzRequired>Số lượng</nz-form-label>
+          <nz-form-control [nzValidateStatus]="statusOf(row.controls.quantity)" [nzErrorTip]="errorOf(row.controls.quantity)">
+            <nz-input-number
+              class="event-form__number"
+              [nzId]="'ticket-quantity-' + index"
+              formControlName="quantity"
+              [nzMin]="1"
+            ></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
         <button
-          app-button
-          variant="ghost"
-          iconOnly
+          nz-button
+          nzType="text"
+          nzDanger
           type="button"
           class="event-form__remove"
           [attr.aria-label]="'Xóa loại vé thứ ' + (index + 1)"
           [disabled]="ticketTypes.length === 1"
           (click)="removeTicketType(index)"
         >
-          <app-icon name="trash"></app-icon>
+          <span nz-icon nzType="delete"></span>
         </button>
       </ng-container>
     </div>
@@ -68,23 +104,29 @@
     <p class="event-form__error" *ngIf="ticketTypesError" role="alert">{{ ticketTypesError }}</p>
 
     <button
-      app-button
-      variant="secondary"
-      size="sm"
+      nz-button
+      nzType="dashed"
+      nzBlock
       type="button"
       class="event-form__add"
       [disabled]="ticketTypes.length >= maxTicketTypes"
       (click)="addTicketType()"
     >
-      <app-icon name="plus"></app-icon> Thêm loại vé
+      <span nz-icon nzType="plus"></span> Thêm loại vé
     </button>
   </fieldset>
 
-  <p class="event-form__error" *ngIf="saveFailed" role="alert">Không lưu được sự kiện. Vui lòng thử lại.</p>
+  <nz-alert
+    *ngIf="saveFailed"
+    class="event-form__error"
+    nzType="error"
+    nzShowIcon
+    nzMessage="Không lưu được sự kiện. Vui lòng thử lại."
+  ></nz-alert>
 
   <div class="event-form__actions">
-    <button app-button variant="secondary" type="button" (click)="cancel()">Hủy</button>
-    <button app-button type="submit" class="event-form__submit" [disabled]="saving">
+    <button nz-button type="button" (click)="cancel()">Hủy</button>
+    <button nz-button nzType="primary" type="submit" class="event-form__submit" [nzLoading]="saving" [disabled]="saving">
       {{ saving ? 'Đang lưu…' : 'Lưu sự kiện' }}
     </button>
   </div>

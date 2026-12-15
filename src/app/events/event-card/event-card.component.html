@@ -1,21 +1,25 @@
-<app-card [highlighted]="selected">
-  <div class="event-card">
-    <h2 class="event-card__name">
-      <button type="button" class="event-card__name-button" (click)="onViewDetailsClick()">{{ event.name }}</button>
-    </h2>
-    <p class="event-card__info">🗓 {{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}</p>
-    <p class="event-card__info">📍 {{ event.venue }}</p>
-    <p class="event-card__price">
-      <ng-container *ngIf="event.price > 0; else freeTicket">
-        {{ event.price | currency: 'VND' }}
-      </ng-container>
-      <ng-template #freeTicket>Miễn phí</ng-template>
-    </p>
-    <div class="event-card__actions">
-      <button app-button size="sm" type="button" class="event-card__buy" (click)="onBuyClick()">Mua vé</button>
-      <button app-button size="sm" variant="secondary" type="button" class="event-card__detail" (click)="onViewDetailsClick()">
-        Xem chi tiết
-      </button>
-    </div>
-  </div>
-</app-card>
+<!-- nz-card vẽ khung, tiêu đề và hàng nút dưới đáy (nzActions). Mỗi nút là một ng-template. -->
+<nz-card class="event-card" [class.event-card--selected]="selected" nzHoverable [nzActions]="[buyAction, detailAction]">
+  <h2 class="event-card__name">
+    <button type="button" class="event-card__name-button" (click)="onViewDetailsClick()">{{ event.name }}</button>
+  </h2>
+  <p class="event-card__info">
+    <span nz-icon nzType="calendar"></span> {{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}
+  </p>
+  <p class="event-card__info"><span nz-icon nzType="environment"></span> {{ event.venue }}</p>
+  <p class="event-card__price">
+    <ng-container *ngIf="event.price > 0; else freeTicket">{{ event.price | currency: 'VND' }}</ng-container>
+    <ng-template #freeTicket>Miễn phí</ng-template>
+  </p>
+</nz-card>
+
+<ng-template #buyAction>
+  <button nz-button nzType="link" type="button" class="event-card__buy" (click)="onBuyClick()">
+    <span nz-icon nzType="shopping-cart"></span> Mua vé
+  </button>
+</ng-template>
+<ng-template #detailAction>
+  <button nz-button nzType="text" type="button" class="event-card__detail" (click)="onViewDetailsClick()">
+    <span nz-icon nzType="eye"></span> Xem chi tiết
+  </button>
+</ng-template>

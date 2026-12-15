@@ -1,5 +1,7 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { CartStore, MAX_TICKETS_PER_EVENT } from '../../cart/cart.store';
@@ -8,8 +10,9 @@ import { EventCardComponent } from '../event-card/event-card.component';
 import { EventDetailsComponent } from '../event-details/event-details.component';
 import { EventFormComponent } from '../event-form/event-form.component';
 import { EventService } from '../event.service';
+import { EVENTS_ZORRO_MODULES } from '../events-zorro';
 import { TicketEvent } from '../ticket-event.model';
-import { EventListComponent, SEARCH_DEBOUNCE_MS } from './event-list.component';
+import { EVENT_TABLE_PAGE_SIZE, EventListComponent, SEARCH_DEBOUNCE_MS } from './event-list.component';
 
 const EVENTS: TicketEvent[] = [
   { id: 'event-1', name: 'Đêm nhạc thử', startsAt: '2027-01-15T19:30:00', venue: 'Nhà hát Lớn', price: 800000 },
@@ -20,6 +23,8 @@ describe('EventListComponent', () => {
   let fixture: ComponentFixture<EventListComponent>;
   let element: HTMLElement;
   let eventService: jasmine.SpyObj<EventService>;
+  /** nz-modal không nằm trong `element`: ng-zorro vẽ hộp thoại vào overlay ở cuối <body>. */
+  let overlay: HTMLElement;
 
   beforeEach(async () => {
     spyOn(console, 'log');
@@ -27,21 +32,22 @@ describe('EventListComponent', () => {
     eventService.getEvents.and.returnValue(of(EVENTS));
 
     await TestBed.configureTestingModule({
-      imports: [SharedModule, FormsModule, ReactiveFormsModule],
+      imports: [NoopAnimationsModule, SharedModule, ...EVENTS_ZORRO_MODULES, FormsModule, ReactiveFormsModule],
       declarations: [EventListComponent, EventCardComponent, EventDetailsComponent, EventFormComponent],
       providers: [{ provide: EventService, useValue: eventService }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EventListComponent);
     element = fixture.nativeElement as HTMLElement;
+    overlay = TestBed.inject(OverlayContainer).getContainerElement();
   });
 
   afterEach(() => {
     fixture.destroy();
   });
 
-  function click(selector: string): void {
-    element.querySelector<HTMLButtonElement>(selector)?.click();
+  function click(selector: string, root: HTMLElement = element): void {
+    root.querySelector<HTMLButtonElement>(selector)?.click();
     fixture.detectChanges();
   }
 
@@ -51,13 +57,13 @@ describe('EventListComponent', () => {
     input.dispatchEvent(new Event('input'));
   }
 
-  function findModalButton(label: string): HTMLButtonElement {
-    const buttons = Array.from(element.querySelectorAll<HTMLButtonElement>('app-modal button'));
-    const match = buttons.find(button => button.textContent?.trim() === label);
-    if (!match) {
-      throw new Error(`Không thấy nút "${label}" trong modal`);
-    }
-    return match;
+  function showTable(): void {
+    fixture.componentInstance.viewMode = 'table';
+    fixture.detectChanges();
+  }
+
+  function modalTitle(): string {
+    return overlay.querySelector('.ant-modal-title')?.textContent?.trim() ?? '';
   }
 
   // ---- Tải dữ liệu ----
@@ -74,7 +80,7 @@ describe('EventListComponent', () => {
 
     fixture.detectChanges();
 
-    expect(element.querySelector('.event-list__message')?.textContent).toContain('Đang tải');
+    expect(element.querySelector('.event-list__loading')?.textContent).toContain('Đang tải');
   });
 
   it('should show an error with a retry button when the API fails', () => {
@@ -82,7 +88,7 @@ describe('EventListComponent', () => {
 
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('Không tải được danh sách sự kiện');
+    expect(element.querySelector('.event-list__error')?.textContent).toContain('Không tải được danh sách sự kiện');
     expect(element.querySelector('.event-list__retry')).not.toBeNull();
   });
 
@@ -169,14 +175,67 @@ describe('EventListComponent', () => {
     expect(element.querySelector('.event-list__empty')?.textContent).toContain('không có');
   }));
 
-  // ---- Chọn và xem chi tiết ----
+  // ---- Dạng bảng ----
 
-  it('should show the chosen event after "Mua vé" is clicked', () => {
+  it('should show cards by default', () => {
     fixture.detectChanges();
 
-    click('.event-card__buy');
+    expect(element.querySelector('.event-list__grid')).not.toBeNull();
+    expect(element.querySelector('.event-list__table')).toBeNull();
+  });
 
-    expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
+  it('should show one table row per event in table view', () => {
+    fixture.detectChanges();
+
+    showTable();
+
+    const names = Array.from(element.querySelectorAll('.event-table__name')).map(name => name.textContent?.trim());
+    expect(names).toEqual(EVENTS.map(event => event.name));
+    expect(element.querySelector('app-event-card')).toBeNull();
+  });
+
+  it('should switch to the table when "Bảng" is chosen', () => {
+    fixture.detectChanges();
+
+    const tableOption = Array.from(element.querySelectorAll<HTMLElement>('.event-list__view label')).find(label =>
+      label.textContent?.includes('Bảng')
+    );
+    tableOption?.querySelector('input')?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.viewMode).toBe('table');
+    expect(element.querySelector('.event-list__table')).not.toBeNull();
+  });
+
+  it('should split the table into pages', () => {
+    const manyEvents = Array.from({ length: EVENT_TABLE_PAGE_SIZE + 2 }, (_, index) => ({
+      ...EVENTS[0],
+      id: `event-${index}`,
+      name: `Sự kiện ${index}`
+    }));
+    eventService.getEvents.and.returnValue(of(manyEvents));
+    fixture.detectChanges();
+
+    showTable();
+
+    expect(element.querySelectorAll('.event-table__row').length).toBe(EVENT_TABLE_PAGE_SIZE);
+    expect(element.querySelector('.ant-pagination')).not.toBeNull();
+  });
+
+  it('should sort events by price from the table header', () => {
+    const sorted = [...EVENTS].sort(fixture.componentInstance.sortByPrice as (a: TicketEvent, b: TicketEvent) => number);
+
+    expect(sorted.map(event => event.price)).toEqual([0, 800000]);
+  });
+
+  it('should put a ticket in the cart from a table row', () => {
+    fixture.detectChanges();
+    showTable();
+
+    click('.event-table__buy');
+
+    expect(TestBed.inject(CartStore).items.map(item => item.eventId)).toEqual([EVENTS[0].id]);
+    expect(element.querySelector('.event-table__row--selected')).not.toBeNull();
   });
 
   // ---- Giỏ vé ----
@@ -195,7 +254,9 @@ describe('EventListComponent', () => {
 
     click('.event-card__buy');
 
-    expect(element.querySelector('.event-list__selected')?.textContent).toContain('vào giỏ');
+    const notice = element.querySelector('.event-list__selected')?.textContent;
+    expect(notice).toContain(EVENTS[0].name);
+    expect(notice).toContain('vào giỏ');
   });
 
   it('should say the cart is full when the event already has the maximum tickets', () => {
@@ -207,13 +268,16 @@ describe('EventListComponent', () => {
     click('.event-card__buy');
 
     expect(element.querySelector('.event-list__selected')?.textContent).toContain('không thêm được nữa');
+    expect(element.querySelector('.event-list__selected .ant-alert-warning')).not.toBeNull();
     expect(cart.items[0].quantity).toBe(MAX_TICKETS_PER_EVENT);
   });
+
+  // ---- Xem chi tiết ----
 
   it('should keep the details modal closed at first', () => {
     fixture.detectChanges();
 
-    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(overlay.querySelector('app-event-details')).toBeNull();
   });
 
   it('should open the details modal for the clicked event', () => {
@@ -221,28 +285,26 @@ describe('EventListComponent', () => {
 
     click('.event-card__detail');
 
-    expect(element.querySelector('.modal__heading')?.textContent).toContain(EVENTS[0].name);
-    expect(element.querySelector('app-event-details')?.textContent).toContain(EVENTS[0].venue);
+    expect(modalTitle()).toContain(EVENTS[0].name);
+    expect(overlay.querySelector('app-event-details')?.textContent).toContain(EVENTS[0].venue);
   });
 
   it('should close the modal when "Đóng" is clicked', () => {
     fixture.detectChanges();
     click('.event-card__detail');
 
-    findModalButton('Đóng').click();
-    fixture.detectChanges();
+    click('.event-details__close', overlay);
 
-    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(fixture.componentInstance.viewingEvent).toBeNull();
   });
 
   it('should choose the event and close the modal when "Mua vé" in the modal is clicked', () => {
     fixture.detectChanges();
     click('.event-card__detail');
 
-    findModalButton('Mua vé').click();
-    fixture.detectChanges();
+    click('.event-details__buy', overlay);
 
-    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(fixture.componentInstance.viewingEvent).toBeNull();
     expect(element.querySelector('.event-list__selected')?.textContent).toContain(EVENTS[0].name);
   });
 
@@ -253,8 +315,8 @@ describe('EventListComponent', () => {
 
     click('.event-list__create');
 
-    expect(element.querySelector('.modal__heading')?.textContent).toContain('Tạo sự kiện');
-    expect(element.querySelector('app-event-form')).not.toBeNull();
+    expect(modalTitle()).toContain('Tạo sự kiện');
+    expect(overlay.querySelector('app-event-form')).not.toBeNull();
   });
 
   it('should close the modal, show a notice and reload the list after an event is created', () => {
@@ -265,7 +327,7 @@ describe('EventListComponent', () => {
     fixture.componentInstance.onEventCreated(EVENTS[1]);
     fixture.detectChanges();
 
-    expect(element.querySelector('app-event-form')).toBeNull();
+    expect(fixture.componentInstance.creating).toBeFalse();
     expect(element.querySelector('.event-list__notice')?.textContent).toContain(EVENTS[1].name);
     expect(eventService.getEvents).toHaveBeenCalledOnceWith('');
   });
@@ -274,8 +336,8 @@ describe('EventListComponent', () => {
     fixture.detectChanges();
     click('.event-list__create');
 
-    click('.event-form__actions button[type="button"]');
+    click('.event-form__actions button[type="button"]', overlay);
 
-    expect(element.querySelector('app-event-form')).toBeNull();
+    expect(fixture.componentInstance.creating).toBeFalse();
   });
 });

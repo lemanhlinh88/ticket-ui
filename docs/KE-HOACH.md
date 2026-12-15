@@ -106,7 +106,7 @@ Frontend đi qua 6 giai đoạn, từ Angular cơ bản đến tối ưu bundle.
 
 ### Giai đoạn 1 – Giao diện admin
 
-- [ ] **F7 · ng-zorro-antd 15** — làm lại F1–F5 bằng Card, Table, Form, Modal. Học: thư viện UI, theme LESS.
+- [x] **F7 · ng-zorro-antd 15** — làm lại F1–F5 bằng Card, Table, Form, Modal. Học: thư viện UI, theme LESS.
 - [ ] **F8 · ng-alain + @delon/theme** — layout admin: sidebar, header, menu, breadcrumb; thử `ng g ng-alain:...` và `_cli-tpl`. Học: cấu trúc project ng-alain, `_HttpClient`.
 - [ ] **F9 · @delon/abc (st, se, sv)** — bảng đơn hàng bằng `st`, trang chi tiết bằng `sv`. Học: component cấp cao của delon. Ghép B1.
 - [ ] **F10 · @delon/util + dayjs** — format tiền, ngày giờ, đếm ngược "còn 3 ngày". Học: pipe tự viết.
