@@ -1,0 +1,32 @@
+// ============================================================================
+// Style @delon (F8). ng-alain nạp gọn bằng vài dòng:
+//   @import '@delon/theme/system/index';              → kéo theo style của MỌI component ng-zorro
+//   @import '@delon/abc/index';                       → style của MỌI component @delon/abc
+//   @import '@delon/theme/layout-default/style/index';
+// Ở đây nạp lẻ từng phần đang dùng, để CSS nhỏ và không cần cài @delon/form, @delon/chart.
+// Style ng-zorro đã nạp lẻ ở ng-zorro-theme.less.
+// ============================================================================
+
+// ---- Phần hệ thống của delon: biến, lớp tiện ích (mb0, text-right…), sửa lỗi nhỏ của antd ----
+@import '@delon/theme/system/theme-default';
+@import '@delon/theme/system/ng/index';
+@import '@delon/theme/system/antd/index';
+@import '@delon/theme/system/_type';
+@import '@delon/theme/system/widgets/index';
+@import '@delon/theme/system/utils/index';
+
+// ---- Khung layout-default: header, sidebar (aside), vùng nội dung ----
+@import '@delon/theme/layout-default/style/theme-default';
+@import '@delon/theme/layout-default/style/_layout';
+@import '@delon/theme/layout-default/style/_header';
+@import '@delon/theme/layout-default/style/_aside';
+@import '@delon/theme/layout-default/style/_progress-bar';
+@import '@delon/theme/layout-default/style/widgets/index';
+@import '@delon/theme/layout-default/style/_fixed';
+// Thư mục fix/ của layout-default chỉnh cho từng component abc khi nằm trong layout.
+// Chỉ nạp phần cho component đang dùng; dùng thêm reuse-tab, footer-toolbar… thì thêm file tương ứng.
+@import '@delon/theme/layout-default/style/fix/_sidebar-nav';
+
+// ---- @delon/abc: chỉ component đang dùng ----
+@import '@delon/abc/page-header/style/index';
+@import '@delon/theme/layout-default/style/fix/_page-header';

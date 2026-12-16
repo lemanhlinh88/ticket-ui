@@ -1,16 +1,16 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { LayoutComponent } from './layout/layout.component';
+import { LayoutBasicComponent } from './layout/basic/layout-basic.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { UiKitComponent } from './pages/ui-kit/ui-kit.component';
 import { comingSoonRoute } from './shared/coming-soon/coming-soon.component';
 
 const routes: Routes = [
   {
-    // Mọi trang con nằm trong khung LayoutComponent (sidebar + header).
+    // Mọi trang con nằm trong khung LayoutBasicComponent (layout-default của ng-alain).
     path: '',
-    component: LayoutComponent,
+    component: LayoutBasicComponent,
     children: [
       { path: '', redirectTo: 'events', pathMatch: 'full' },
       {
@@ -19,7 +19,11 @@ const routes: Routes = [
         loadChildren: () => import('./events/events.module').then(module => module.EventsModule)
       },
       comingSoonRoute('dashboard', 'Bảng điều khiển', 'F27'),
-      comingSoonRoute('orders', 'Đơn hàng', 'F9'),
+      {
+        // Module sinh bằng schematic của ng-alain (xem _cli-tpl/README.md).
+        path: 'orders',
+        loadChildren: () => import('./orders/orders.module').then(module => module.OrdersModule)
+      },
       comingSoonRoute('surveys', 'Khảo sát', 'F26'),
       comingSoonRoute('approvals', 'Duyệt sự kiện', 'F28'),
       comingSoonRoute('users', 'Người dùng', 'F14'),

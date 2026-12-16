@@ -1,6 +1,11 @@
-// Thứ tự quan trọng: style của ng-zorro trước, style của app sau để app ghi đè được khi cần.
+// Thứ tự quan trọng:
+// 1. Style thư viện: ng-zorro, rồi @delon (delon ghi đè được ng-zorro).
+// 2. tokens.less: biến CSS của app.
+// 3. theme.less: biến LESS cho ng-zorro, @delon. Phải nạp sau cùng, xem giải thích trong file.
 @import './styles/ng-zorro-theme';
+@import './styles/delon-theme';
 @import './styles/tokens';
+@import './styles/theme';
 
 /* Style dùng chung cho cả app */
 body {

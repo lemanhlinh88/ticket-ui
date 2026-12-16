@@ -1,0 +1,43 @@
+<!--
+  layout-default chia trang thành: header (trên), aside = sidebar (trái), content (phần còn lại).
+  Mỗi <layout-default-header-item> là một ô trên header; direction chọn vị trí left / middle / right,
+  hidden="mobile" thì ẩn trên điện thoại. Nút thu gọn menu (☰) layout-default tự thêm.
+-->
+<layout-default [options]="options" [asideUser]="asideUser" [content]="content">
+  <layout-default-header-item direction="middle">
+    <!-- Ô tìm kiếm chung, hiện chỉ là giao diện. Tìm sự kiện nằm ở trang danh sách sự kiện. -->
+    <nz-input-group class="layout-basic__search" [nzPrefix]="searchIcon">
+      <input nz-input type="search" placeholder="Tìm sự kiện, đơn hàng…" aria-label="Tìm kiếm chung" />
+    </nz-input-group>
+    <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+  </layout-default-header-item>
+
+  <layout-default-header-item direction="right">
+    <header-cart></header-cart>
+  </layout-default-header-item>
+
+  <layout-default-header-item direction="right" hidden="mobile">
+    <div layout-default-header-item-trigger title="Thông báo">
+      <nz-badge nzDot><span nz-icon nzType="bell" class="alain-default__nav-item-icon"></span></nz-badge>
+    </div>
+  </layout-default-header-item>
+
+  <layout-default-header-item direction="right">
+    <header-user></header-user>
+  </layout-default-header-item>
+
+  <!-- Khối người dùng ở đầu sidebar. -->
+  <ng-template #asideUser>
+    <div class="alain-default__aside-user">
+      <nz-avatar class="alain-default__aside-user-avatar" [nzText]="initials"></nz-avatar>
+      <div class="alain-default__aside-user-info">
+        <strong>{{ user.name }}</strong>
+        <p class="mb0">{{ user.role }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #content>
+    <router-outlet></router-outlet>
+  </ng-template>
+</layout-default>

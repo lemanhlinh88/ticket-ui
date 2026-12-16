@@ -1,5 +1,4 @@
 import { DelonMockModule } from '@delon/mock';
-import { ALAIN_CONFIG } from '@delon/util/config';
 
 import { MOCK_DATA } from '../../_mock';
 import { Environment } from './environment.model';
@@ -14,5 +13,6 @@ const MOCK_DELAY_MS = 600;
 export const environment: Environment = {
   production: false,
   imports: [DelonMockModule.forRoot({ data: MOCK_DATA })],
-  providers: [{ provide: ALAIN_CONFIG, useValue: { mock: { delay: MOCK_DELAY_MS, log: true } } }]
+  providers: [],
+  alain: { mock: { delay: MOCK_DELAY_MS, log: true } }
 };
