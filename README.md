@@ -38,11 +38,21 @@ npm test
 - Module nhẹ, dùng cả ở khung layout (button, icon, modal, empty), được export từ `SharedModule` (`src/app/shared/ng-zorro/shared-zorro.ts`). Module nặng chỉ trang sự kiện dùng nằm ở `src/app/events/events-zorro.ts`, để chúng vào chunk lazy-load chứ không vào bundle chính.
 - Icon nạp sẵn vào bundle (`src/app/shared/ng-zorro/ng-zorro-icons.ts`). Dùng icon mới thì thêm vào danh sách, nếu không trình duyệt sẽ báo lỗi 404 khi tải icon.
 - Ngân sách bundle ban đầu trong `angular.json` được nâng lên 1.5mb (cảnh báo) và 2mb (lỗi), vì CSS của ng-zorro và phần lõi modal/animation làm bundle tăng từ ~380 KB lên ~1,1 MB (khi tải về đã nén còn ~220 KB). Phân tích kỹ bundle để dành cho F33.
-- Khung layout (sidebar, header) và các component tự viết (`app-button`, `app-card`…) giữ nguyên. Tới F8 sẽ thay bằng ng-alain.
+- Theme ghi đè biến LESS nằm ở `src/styles/theme.less` (từ F8), nạp sau cùng trong `src/styles.less`.
+
+## ng-alain + @delon/theme (F8)
+
+- Khung trang là `layout-default` của @delon/theme (`src/app/layout/basic/`): sidebar có nút thu gọn, header có ô tìm kiếm, giỏ vé (`header-cart`) và menu tài khoản (`header-user`). Khung tự viết ở F1 đã bỏ.
+- Menu khai báo một chỗ ở `src/app/layout/menu.ts`. Sidebar, breadcrumb (`page-header`) và tiêu đề tab (`Đơn hàng · TicketHub`) đều đọc từ đây.
+- `StartupService` (`src/app/core/startup/`) chạy lúc khởi động (APP_INITIALIZER): nạp tên app, người dùng, quyền (ACL, tạm cho phép hết) và menu. Người dùng tạm viết cứng, tới F13 lấy từ đăng nhập.
+- `EventService` dùng `_HttpClient` của delon: truyền tham số bằng object và có cờ `loading`. Request được gửi sau `delay(0)`, nên test phải dùng `fakeAsync` + `tick()`.
+- Style: `src/styles/delon-theme.less` chỉ nạp phần delon đang dùng (không nạp `@delon/form`, `reuse-tab`… vì chưa cài). Biến theme ghi đè ở `src/styles/theme.less`.
+- Sinh code bằng schematic của ng-alain: `npm run g -- ng-alain:module <tên>` và `npm run g -- ng-alain:tpl page <tên> -m=<module> --modal=false` với mẫu riêng trong `_cli-tpl/` (xem `_cli-tpl/README.md`, có giải thích vì sao không dùng thẳng `ng g`). Module `orders` (`/orders/list`) được sinh theo cách này, chờ F9 làm bảng đơn hàng.
+- Alias `@shared` (`tsconfig.json`) trỏ tới `src/app/shared/index.ts`, theo cấu trúc ng-alain.
 
 ## Bước tiếp theo
 
-F8: thay khung layout (sidebar, header, menu, breadcrumb) bằng ng-alain + @delon/theme (`ng add ng-alain@15`).
+F9: @delon/abc (`st`, `se`, `sv`) — bảng đơn hàng bằng `st` trong module `orders`, trang chi tiết bằng `sv`.
 
 ## Kế hoạch học
 

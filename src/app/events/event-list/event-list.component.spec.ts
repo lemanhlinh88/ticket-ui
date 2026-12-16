@@ -2,6 +2,8 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterTestingModule } from '@angular/router/testing';
+import { AlainThemeModule } from '@delon/theme';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { CartStore, MAX_TICKETS_PER_EVENT } from '../../cart/cart.store';
@@ -32,7 +34,7 @@ describe('EventListComponent', () => {
     eventService.getEvents.and.returnValue(of(EVENTS));
 
     await TestBed.configureTestingModule({
-      imports: [NoopAnimationsModule, SharedModule, ...EVENTS_ZORRO_MODULES, FormsModule, ReactiveFormsModule],
+      imports: [NoopAnimationsModule, RouterTestingModule, AlainThemeModule.forRoot(), SharedModule, ...EVENTS_ZORRO_MODULES, FormsModule, ReactiveFormsModule],
       declarations: [EventListComponent, EventCardComponent, EventDetailsComponent, EventFormComponent],
       providers: [{ provide: EventService, useValue: eventService }]
     }).compileComponents();

@@ -1,0 +1,31 @@
+// ============================================================================
+// Biến theme cho ng-zorro và @delon. File này phải nạp SAU CÙNG trong styles.less:
+// các file của ng-zorro, @delon đều khai báo lại biến mặc định (@primary-color: @blue-6…),
+// mà LESS lấy giá trị khai báo sau cùng (lazy evaluation) cho mọi chỗ dùng biến, kể cả chỗ ở trước.
+//
+// Đây là biến LESS, không phải var(--…): ng-zorro tự tính màu hover, màu nhạt… từ @primary-color
+// bằng hàm LESS (colorPalette, fade), mà hàm LESS không đọc được biến CSS.
+// Vì vậy màu chính khai báo hai nơi: ở đây và --color-primary trong tokens.less. Đổi thì đổi cả hai.
+// Xem thêm biến của delon: node_modules/@delon/theme/layout-default/style/theme-default.less
+// ============================================================================
+
+// ---- ng-zorro, khớp tokens.less ----
+@primary-color: #1abb9c; // = --color-primary
+@error-color: #ef4444; // = --color-danger
+@font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; // = --font-family
+@font-size-base: 14px; // = --font-size-md
+@text-color: #1f2937; // = --color-text
+@text-color-secondary: #6b7280; // = --color-text-muted
+@border-color-base: #d1d5db; // = --color-border-strong
+@border-color-split: #e5e7eb; // = --color-border
+@border-radius-base: 6px; // = --radius-sm
+@height-base: 36px; // = --control-height-md
+@height-sm: 30px; // = --control-height-sm
+@card-radius: 8px; // = --radius-md
+@modal-header-border-width: 0;
+@modal-footer-border-width: 0;
+@layout-body-background: #f5f6f8; // = --color-background
+
+// ---- layout-default của @delon/theme ----
+@alain-default-header-hg: 60px;
+@alain-default-aside-wd: 220px;

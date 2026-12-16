@@ -1,0 +1,5 @@
+<!-- Tiêu đề và breadcrumb lấy từ menu (src/app/layout/menu.ts). -->
+<page-header></page-header>
+<div class="<%= selector %>">
+  <nz-empty nzNotFoundContent="Trang mới tạo bằng mẫu _cli-tpl/page."></nz-empty>
+</div>

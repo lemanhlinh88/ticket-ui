@@ -7,7 +7,8 @@
     "start:mock": "ng serve --port 8125 --configuration mock --proxy-config proxy.conf.js",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "g": "node -r ./_cli-tpl/use-schematics-typescript.js node_modules/@angular/cli/bin/ng.js generate"
   },
   "private": true,
   "dependencies": {
@@ -19,7 +20,10 @@
     "@angular/platform-browser": "^15.2.0",
     "@angular/platform-browser-dynamic": "^15.2.0",
     "@angular/router": "^15.2.0",
+    "@delon/abc": "~15.2.1",
+    "@delon/acl": "~15.2.1",
     "@delon/mock": "~15.2.1",
+    "@delon/theme": "~15.2.1",
     "ng-zorro-antd": "^15.1.1",
     "rxjs": "~7.5.0",
     "tslib": "^2.3.0",
@@ -36,6 +40,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
+    "ng-alain": "~15.2.1",
     "typescript": "~4.8.2"
   },
   "overrides": {

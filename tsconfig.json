@@ -4,6 +4,9 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "baseUrl": "./",
+    "paths": {
+      "@shared": ["src/app/shared/index"]
+    },
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,

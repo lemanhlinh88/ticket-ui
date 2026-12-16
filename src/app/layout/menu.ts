@@ -1,55 +1,49 @@
-import { IconName } from '../shared/icon/icon-paths';
+import { Menu } from '@delon/theme';
 
-/** Mục con, nằm trong một mục cha có thể mở ra hoặc thu lại. */
-export interface MenuChild {
-  label: string;
-  link: string;
-}
-
-/** Mục menu: hoặc có `link` để đi thẳng tới trang, hoặc có `children` để mở danh sách con. */
-export interface MenuItem {
-  label: string;
-  icon: IconName;
-  link?: string;
-  children?: MenuChild[];
-}
-
-/** Nhóm menu có tiêu đề nhỏ phía trên, ví dụ "QUẢN LÝ". */
-export interface MenuGroup {
-  title: string;
-  items: MenuItem[];
-}
-
-/** Menu bên trái. Đường dẫn phải khớp với route trong app-routing.module.ts. */
-export const MAIN_MENU: MenuGroup[] = [
+/**
+ * Menu bên trái, theo định dạng `Menu` của @delon/theme.
+ * StartupService nạp mảng này vào MenuService lúc app khởi động. Từ đó:
+ * - sidebar (layout-default-nav) vẽ menu,
+ * - page-header dựng breadcrumb và tiêu đề trang,
+ * - TitleService lấy tên trang cho tab trình duyệt,
+ * đều đọc từ một chỗ này.
+ *
+ * Quy ước của delon:
+ * - Mục cấp 1 có `group: true` là tiêu đề nhóm ("Quản lý"), không bấm được.
+ * - `icon: 'anticon-xxx'` là icon ng-zorro tên xxx; icon phải có trong ng-zorro-icons.ts.
+ * - `link` phải khớp route trong app-routing.module.ts.
+ * Từ F14, thêm `acl` để ẩn mục theo vai trò người dùng.
+ */
+export const MAIN_MENU: Menu[] = [
   {
-    title: 'Tổng quan',
-    items: [
-      { label: 'Bảng điều khiển', icon: 'dashboard', link: '/dashboard' }
-    ]
+    text: 'Tổng quan',
+    group: true,
+    children: [{ text: 'Bảng điều khiển', icon: 'anticon-dashboard', link: '/dashboard' }]
   },
   {
-    title: 'Quản lý',
-    items: [
+    text: 'Quản lý',
+    group: true,
+    children: [
       {
-        label: 'Sự kiện',
-        icon: 'ticket',
+        text: 'Sự kiện',
+        icon: 'anticon-schedule',
         children: [
-          { label: 'Danh sách', link: '/events' },
-          { label: 'Lịch sự kiện', link: '/events/calendar' },
-          { label: 'Bản đồ địa điểm', link: '/events/map' }
+          { text: 'Danh sách', link: '/events' },
+          { text: 'Lịch sự kiện', link: '/events/calendar' },
+          { text: 'Bản đồ địa điểm', link: '/events/map' }
         ]
       },
-      { label: 'Đơn hàng', icon: 'cart', link: '/orders' },
-      { label: 'Khảo sát', icon: 'clipboard', link: '/surveys' },
-      { label: 'Duyệt sự kiện', icon: 'check-circle', link: '/approvals' }
+      { text: 'Đơn hàng', icon: 'anticon-shopping', link: '/orders/list' },
+      { text: 'Khảo sát', icon: 'anticon-form', link: '/surveys' },
+      { text: 'Duyệt sự kiện', icon: 'anticon-audit', link: '/approvals' }
     ]
   },
   {
-    title: 'Hệ thống',
-    items: [
-      { label: 'Người dùng', icon: 'users', link: '/users' },
-      { label: 'Bộ giao diện', icon: 'layers', link: '/ui-kit' }
+    text: 'Hệ thống',
+    group: true,
+    children: [
+      { text: 'Người dùng', icon: 'anticon-team', link: '/users' },
+      { text: 'Bộ giao diện', icon: 'anticon-bg-colors', link: '/ui-kit' }
     ]
   }
 ];

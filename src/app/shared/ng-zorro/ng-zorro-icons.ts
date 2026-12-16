@@ -1,24 +1,52 @@
 import { IconDefinition } from '@ant-design/icons-angular';
 import {
   AppstoreOutline,
+  AuditOutline,
+  BellOutline,
+  BgColorsOutline,
   CalendarOutline,
+  DashboardOutline,
   DeleteOutline,
   EnvironmentOutline,
   EyeOutline,
+  FormOutline,
+  LogoutOutline,
+  MenuFoldOutline,
+  MenuUnfoldOutline,
   MinusOutline,
   PlusOutline,
   ReloadOutline,
+  ScheduleOutline,
   SearchOutline,
   ShoppingCartOutline,
-  TableOutline
+  ShoppingOutline,
+  TableOutline,
+  TeamOutline,
+  UserOutline
 } from '@ant-design/icons-angular/icons';
 
 /**
- * Icon ng-zorro mà app dùng (`<span nz-icon nzType="search"></span>`), nạp sẵn vào bundle.
- * Icon không có trong danh sách sẽ bị tải lười từ assets/ lúc chạy và báo lỗi 404, nên dùng icon mới
- * thì thêm vào đây. Icon nội bộ của ng-zorro (nút đóng modal, mũi tên phân trang…) đã được ng-zorro tự nạp.
+ * Icon ng-zorro mà app dùng (`<span nz-icon nzType="search"></span>`, `icon: 'anticon-team'` trong menu.ts),
+ * nạp sẵn vào bundle. Icon không có trong danh sách sẽ bị tải lười từ assets/ lúc chạy và báo lỗi 404,
+ * nên dùng icon mới thì thêm vào đây. Icon nội bộ của ng-zorro (nút đóng modal, mũi tên phân trang…)
+ * và của @delon/theme (nút thu gọn menu…) đã được hai thư viện tự nạp.
  */
 export const APP_ICONS: IconDefinition[] = [
+  // Menu bên trái
+  DashboardOutline,
+  ScheduleOutline,
+  ShoppingOutline,
+  FormOutline,
+  AuditOutline,
+  TeamOutline,
+  BgColorsOutline,
+  // Header (menu-fold / menu-unfold: nút thu gọn menu của layout-default)
+  MenuFoldOutline,
+  MenuUnfoldOutline,
+  BellOutline,
+  UserOutline,
+  LogoutOutline,
+  // Trang sự kiện, giỏ vé
   AppstoreOutline,
   CalendarOutline,
   DeleteOutline,

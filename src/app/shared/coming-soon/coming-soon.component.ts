@@ -5,6 +5,8 @@ import { ActivatedRoute, Route } from '@angular/router';
 @Component({
   selector: 'app-coming-soon',
   template: `
+    <!-- Tiêu đề và breadcrumb tự lấy từ menu.ts theo URL. -->
+    <page-header></page-header>
     <app-card>
       <div class="coming-soon">
         <h2>{{ title }}</h2>
