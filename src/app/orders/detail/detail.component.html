@@ -1,0 +1,77 @@
+<ng-container *ngIf="state$ | async as state">
+  <!-- Trang này không có trong menu nên breadcrumb tự dựng: Trang chủ / Đơn hàng / Mã đơn. -->
+  <page-header
+    [title]="state.order ? 'Đơn hàng ' + state.order.code : 'Chi tiết đơn hàng'"
+    [loading]="state.status === 'loading'"
+    [autoBreadcrumb]="false"
+    [breadcrumb]="breadcrumb"
+  ></page-header>
+  <ng-template #breadcrumb>
+    <nz-breadcrumb>
+      <nz-breadcrumb-item><a routerLink="/events">Trang chủ</a></nz-breadcrumb-item>
+      <nz-breadcrumb-item><a routerLink="/orders/list">Đơn hàng</a></nz-breadcrumb-item>
+      <nz-breadcrumb-item>{{ state.order?.code ?? 'Chi tiết' }}</nz-breadcrumb-item>
+    </nz-breadcrumb>
+  </ng-template>
+
+  <nz-result
+    *ngIf="state.status === 'not-found'"
+    nzStatus="404"
+    nzTitle="Không tìm thấy đơn hàng"
+    nzSubTitle="Đơn hàng này không tồn tại hoặc đã bị xóa."
+  >
+    <div nz-result-extra><a routerLink="/orders/list" nz-button nzType="primary">Về danh sách đơn hàng</a></div>
+  </nz-result>
+
+  <nz-alert
+    *ngIf="state.status === 'error'"
+    nzType="error"
+    nzShowIcon
+    nzMessage="Không tải được đơn hàng."
+    nzDescription="Kiểm tra API đơn hàng rồi tải lại trang."
+  ></nz-alert>
+
+  <ng-container *ngIf="state.order as order">
+    <nz-card nzTitle="Thông tin đơn hàng" class="order-detail__card">
+      <sv-container [col]="2" labelWidth="140">
+        <sv label="Mã đơn">{{ order.code }}</sv>
+        <sv label="Trạng thái">
+          <nz-tag [nzColor]="statusLabels[order.status].color === 'default' ? undefined : statusLabels[order.status].color">
+            {{ statusLabels[order.status].text }}
+          </nz-tag>
+        </sv>
+        <sv label="Khách hàng">{{ order.customerName }}</sv>
+        <sv label="Email">{{ order.customerEmail }}</sv>
+        <sv label="Ngày đặt">{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</sv>
+        <sv label="Tổng số vé">{{ totalQuantity(order) }}</sv>
+      </sv-container>
+    </nz-card>
+
+    <nz-card nzTitle="Vé đã đặt" class="order-detail__card">
+      <nz-table #linesTable [nzData]="order.lines" [nzShowPagination]="false" nzSize="middle">
+        <thead>
+          <tr>
+            <th>Sự kiện</th>
+            <th class="text-right">Đơn giá</th>
+            <th class="text-right">Số vé</th>
+            <th class="text-right">Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let line of linesTable.data">
+            <td>{{ line.eventName }}</td>
+            <td class="text-right">{{ formatVnd(line.unitPrice) }}</td>
+            <td class="text-right">{{ line.quantity }}</td>
+            <td class="text-right">{{ formatVnd(line.unitPrice * line.quantity) }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="order-detail__total">
+            <td colspan="3" class="text-right">Tổng cộng</td>
+            <td class="text-right">{{ formatVnd(totalAmount(order)) }}</td>
+          </tr>
+        </tfoot>
+      </nz-table>
+    </nz-card>
+  </ng-container>
+</ng-container>
