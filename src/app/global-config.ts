@@ -7,7 +7,8 @@ import { AlainConfig } from '@delon/util/config';
  */
 export const GLOBAL_ALAIN_CONFIG: AlainConfig = {
   // Breadcrumb của page-header: mục đầu tiên là "Trang chủ" trỏ về danh sách sự kiện.
-  pageHeader: { home: 'Trang chủ', homeLink: '/events', recursiveBreadcrumb: true },
+  // autoTitle: false → bỏ tiêu đề lớn dưới breadcrumb ở mọi trang (breadcrumb đã ghi tên trang), đầu trang gọn hơn.
+  pageHeader: { home: 'Trang chủ', homeLink: '/events', recursiveBreadcrumb: true, autoTitle: false },
   // _HttpClient bỏ tham số có giá trị null/undefined khỏi URL: get(url, { search: null }) gửi `url` trơn.
   themeHttp: { nullValueHandling: 'ignore' }
 };

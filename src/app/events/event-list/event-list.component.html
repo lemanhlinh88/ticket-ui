@@ -1,13 +1,5 @@
-<!--
-  page-header của @delon/abc: breadcrumb "Trang chủ / Sự kiện / Danh sách" tự dựng từ menu.ts theo URL.
-  [action] là chỗ đặt nút chính của trang, bên phải tiêu đề.
--->
-<page-header title="Danh sách sự kiện" [action]="pageActions"></page-header>
-<ng-template #pageActions>
-  <button nz-button nzType="primary" type="button" class="event-list__create" (click)="openCreateForm()">
-    <span nz-icon nzType="plus"></span> Tạo sự kiện
-  </button>
-</ng-template>
+<!-- Breadcrumb "Trang chủ / Sự kiện / Danh sách" do page-header tự dựng từ menu.ts theo URL. Nút chính của trang nằm trong thanh công cụ bên dưới. -->
+<page-header></page-header>
 
 <section class="event-list">
   <div class="event-list__toolbar">
@@ -24,10 +16,15 @@
     </nz-input-group>
     <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
 
-    <nz-radio-group class="event-list__view" [(ngModel)]="viewMode" nzButtonStyle="solid" aria-label="Kiểu hiển thị">
-      <label nz-radio-button nzValue="cards" title="Dạng thẻ"><span nz-icon nzType="appstore"></span> Thẻ</label>
-      <label nz-radio-button nzValue="table" title="Dạng bảng"><span nz-icon nzType="table"></span> Bảng</label>
-    </nz-radio-group>
+    <div class="event-list__actions">
+      <nz-radio-group class="event-list__view" [(ngModel)]="viewMode" nzButtonStyle="solid" aria-label="Kiểu hiển thị">
+        <label nz-radio-button nzValue="cards" title="Dạng thẻ"><span nz-icon nzType="appstore"></span> Thẻ</label>
+        <label nz-radio-button nzValue="table" title="Dạng bảng"><span nz-icon nzType="table"></span> Bảng</label>
+      </nz-radio-group>
+      <button nz-button nzType="primary" type="button" class="event-list__create" (click)="openCreateForm()">
+        <span nz-icon nzType="plus"></span> Tạo sự kiện
+      </button>
+    </div>
   </div>
 
   <nz-alert
@@ -122,11 +119,10 @@
                 <td>
                   <a class="event-table__name" (click)="openDetails(event)">{{ event.name }}</a>
                 </td>
-                <td>{{ event.startsAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ event.startsAt | dateTime }}</td>
                 <td>{{ event.venue }}</td>
                 <td nzAlign="right">
-                  <ng-container *ngIf="event.price > 0; else freeTicket">{{ event.price | currency: 'VND' }}</ng-container>
-                  <ng-template #freeTicket>Miễn phí</ng-template>
+                  {{ event.price | vnd: 'Miễn phí' }}
                 </td>
                 <td nzAlign="right">
                   <button nz-button nzType="link" nzSize="small" type="button" class="event-table__buy" (click)="onBuy(event)">

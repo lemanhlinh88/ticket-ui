@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { STColumn, STPage } from '@delon/abc/st';
 import { Observable, catchError, map, of, startWith } from 'rxjs';
 
-import { ORDER_STATUS_LABELS, Order, OrderStatus, formatVnd, totalAmount, totalQuantity } from '../order.model';
+import { formatDateTime, formatVnd } from '../../shared/format/format';
+import { ORDER_STATUS_LABELS, Order, OrderStatus, totalAmount, totalQuantity } from '../order.model';
 import { OrderService } from '../order.service';
 
 /** Số dòng mỗi trang của bảng đơn hàng. */
@@ -72,8 +73,7 @@ export class OrdersListComponent {
     {
       title: 'Ngày đặt',
       index: 'createdAt',
-      type: 'date',
-      dateFormat: 'dd/MM/yyyy HH:mm',
+      format: row => formatDateTime(row['createdAt']),
       sort: { compare: (a, b) => a['createdAt'].localeCompare(b['createdAt']), default: 'descend' }
     },
     { title: 'Số vé', index: 'quantity', className: 'text-right', width: 90 },

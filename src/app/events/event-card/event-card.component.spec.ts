@@ -41,6 +41,20 @@ describe('EventCardComponent', () => {
     expect(element.textContent).toContain('Nhà hát Lớn');
   });
 
+  it('should show how long is left until the event starts', () => {
+    const inThreeDays = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000).toISOString();
+
+    renderCard({ ...PAID_EVENT, startsAt: inThreeDays });
+
+    expect(element.querySelector('.event-card__countdown')?.textContent).toContain('còn 3 ngày');
+  });
+
+  it('should show the price in dong', () => {
+    renderCard(PAID_EVENT);
+
+    expect(element.querySelector('.event-card__price')?.textContent).toMatch(/800[.\u00a0 ]000 ₫/);
+  });
+
   it('should show "Miễn phí" when the price is zero', () => {
     renderCard({ ...PAID_EVENT, price: 0 });
 

@@ -3,13 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 
-import {
-  ORDER_STATUS_LABELS,
-  Order,
-  formatVnd,
-  totalAmount,
-  totalQuantity
-} from '../order.model';
+import { ORDER_STATUS_LABELS, Order, totalAmount, totalQuantity } from '../order.model';
 import { OrderService } from '../order.service';
 
 /** Trạng thái màn hình: đang tải, có đơn, không có đơn (404), hoặc lỗi khác. */
@@ -36,7 +30,6 @@ export class OrdersDetailComponent {
   private readonly orderService = inject(OrderService);
 
   readonly statusLabels = ORDER_STATUS_LABELS;
-  readonly formatVnd = formatVnd;
   readonly totalQuantity = totalQuantity;
   readonly totalAmount = totalAmount;
 
