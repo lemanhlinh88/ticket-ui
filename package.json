@@ -24,6 +24,7 @@
     "@delon/acl": "~15.2.1",
     "@delon/mock": "~15.2.1",
     "@delon/theme": "~15.2.1",
+    "dayjs": "^1.11.23",
     "ng-zorro-antd": "^15.1.1",
     "rxjs": "~7.5.0",
     "tslib": "^2.3.0",

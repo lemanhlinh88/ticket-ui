@@ -34,7 +34,9 @@
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
-              "extend"
+              "extend",
+              "dayjs",
+              "dayjs/locale/vi"
             ]
           },
           "configurations": {

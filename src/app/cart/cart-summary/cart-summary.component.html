@@ -16,9 +16,8 @@
         <div class="cart-summary__info">
           <strong class="cart-summary__name">{{ item.eventName }}</strong>
           <span class="cart-summary__meta">
-            {{ item.startsAt | date: 'dd/MM/yyyy HH:mm' }} ·
-            <ng-container *ngIf="item.unitPrice > 0; else freeTicket">{{ item.unitPrice | currency: 'VND' }}/vé</ng-container>
-            <ng-template #freeTicket>Miễn phí</ng-template>
+            {{ item.startsAt | dateTime }} ·
+            {{ item.unitPrice | vnd: 'Miễn phí' }}
           </span>
         </div>
 
@@ -49,7 +48,7 @@
           </button>
         </div>
 
-        <span class="cart-summary__subtotal">{{ item.unitPrice * item.quantity | currency: 'VND' }}</span>
+        <span class="cart-summary__subtotal">{{ (item.unitPrice * item.quantity) | vnd }}</span>
 
         <button
           nz-button
@@ -71,7 +70,7 @@
     <div class="cart-summary__footer">
       <button nz-button nzDanger nzSize="small" type="button" class="cart-summary__clear" (click)="clear()">Xóa hết</button>
       <p class="cart-summary__total">
-        {{ cart.totalQuantity }} vé · Tổng <strong>{{ cart.totalPrice | currency: 'VND' }}</strong>
+        {{ cart.totalQuantity }} vé · Tổng <strong>{{ cart.totalPrice | vnd }}</strong>
       </p>
     </div>
   </ng-template>

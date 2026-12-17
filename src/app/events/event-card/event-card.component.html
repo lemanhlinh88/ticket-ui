@@ -4,12 +4,12 @@
     <button type="button" class="event-card__name-button" (click)="onViewDetailsClick()">{{ event.name }}</button>
   </h2>
   <p class="event-card__info">
-    <span nz-icon nzType="calendar"></span> {{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}
+    <span nz-icon nzType="calendar"></span> {{ event.startsAt | dateTime: 'dddd, DD/MM/YYYY HH:mm' }}
+    <span class="event-card__countdown">({{ event.startsAt | countdown }})</span>
   </p>
   <p class="event-card__info"><span nz-icon nzType="environment"></span> {{ event.venue }}</p>
   <p class="event-card__price">
-    <ng-container *ngIf="event.price > 0; else freeTicket">{{ event.price | currency: 'VND' }}</ng-container>
-    <ng-template #freeTicket>Miễn phí</ng-template>
+    {{ event.price | vnd: 'Miễn phí' }}
   </p>
 </nz-card>
 

@@ -108,8 +108,8 @@ Frontend đi qua 6 giai đoạn, từ Angular cơ bản đến tối ưu bundle.
 
 - [x] **F7 · ng-zorro-antd 15** — làm lại F1–F5 bằng Card, Table, Form, Modal. Học: thư viện UI, theme LESS.
 - [x] **F8 · ng-alain + @delon/theme** — layout admin: sidebar, header, menu, breadcrumb; thử `ng g ng-alain:...` và `_cli-tpl`. Học: cấu trúc project ng-alain, `_HttpClient`.
-- [ ] **F9 · @delon/abc (st, se, sv)** — bảng đơn hàng bằng `st`, trang chi tiết bằng `sv`. Học: component cấp cao của delon. Ghép B1.
-- [ ] **F10 · @delon/util + dayjs** — format tiền, ngày giờ, đếm ngược "còn 3 ngày". Học: pipe tự viết.
+- [x] **F9 · @delon/abc (st, se, sv)** — bảng đơn hàng bằng `st`, trang chi tiết bằng `sv`. Học: component cấp cao của delon. Ghép B1.
+- [x] **F10 · @delon/util + dayjs** — format tiền, ngày giờ, đếm ngược "còn 3 ngày". Học: pipe tự viết.
 - [ ] **F11 · ag-grid 29 (community → enterprise)** — trang quản lý sự kiện: lọc, sắp xếp, phân trang phía server; sau đó group và pivot doanh thu. Học: server-side row model, cell renderer. Chỉ dùng một kiểu package (xem phần Đối chiếu). Ghép B1.
 - [ ] **F12 · perfect-scrollbar, screenfull, @angular/animations** — cuộn mượt, nút toàn màn hình, hiệu ứng mở thẻ. Học: tích hợp thư viện JS thuần, animation.
 

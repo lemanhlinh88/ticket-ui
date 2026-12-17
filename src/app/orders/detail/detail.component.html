@@ -1,7 +1,6 @@
 <ng-container *ngIf="state$ | async as state">
   <!-- Trang này không có trong menu nên breadcrumb tự dựng: Trang chủ / Đơn hàng / Mã đơn. -->
   <page-header
-    [title]="state.order ? 'Đơn hàng ' + state.order.code : 'Chi tiết đơn hàng'"
     [loading]="state.status === 'loading'"
     [autoBreadcrumb]="false"
     [breadcrumb]="breadcrumb"
@@ -42,7 +41,7 @@
         </sv>
         <sv label="Khách hàng">{{ order.customerName }}</sv>
         <sv label="Email">{{ order.customerEmail }}</sv>
-        <sv label="Ngày đặt">{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</sv>
+        <sv label="Ngày đặt">{{ order.createdAt | dateTime }}</sv>
         <sv label="Tổng số vé">{{ totalQuantity(order) }}</sv>
       </sv-container>
     </nz-card>
@@ -60,15 +59,15 @@
         <tbody>
           <tr *ngFor="let line of linesTable.data">
             <td>{{ line.eventName }}</td>
-            <td class="text-right">{{ formatVnd(line.unitPrice) }}</td>
+            <td class="text-right">{{ line.unitPrice | vnd }}</td>
             <td class="text-right">{{ line.quantity }}</td>
-            <td class="text-right">{{ formatVnd(line.unitPrice * line.quantity) }}</td>
+            <td class="text-right">{{ line.unitPrice * line.quantity | vnd }}</td>
           </tr>
         </tbody>
         <tfoot>
           <tr class="order-detail__total">
             <td colspan="3" class="text-right">Tổng cộng</td>
-            <td class="text-right">{{ formatVnd(totalAmount(order)) }}</td>
+            <td class="text-right">{{ totalAmount(order) | vnd }}</td>
           </tr>
         </tfoot>
       </nz-table>

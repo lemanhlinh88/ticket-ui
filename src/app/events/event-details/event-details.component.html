@@ -1,11 +1,10 @@
 <!-- nz-descriptions: bảng "tên trường – giá trị", mỗi dòng một trường vì nzColumn = 1. -->
 <nz-descriptions nzBordered nzSize="small" [nzColumn]="1">
-  <nz-descriptions-item nzTitle="Thời gian">{{ event.startsAt | date: 'EEEE, dd/MM/yyyy HH:mm' }}</nz-descriptions-item>
+  <nz-descriptions-item nzTitle="Thời gian">{{ event.startsAt | dateTime: 'dddd, DD/MM/YYYY HH:mm' }} ({{ event.startsAt | countdown }})</nz-descriptions-item>
   <nz-descriptions-item nzTitle="Địa điểm">{{ event.venue }}</nz-descriptions-item>
   <nz-descriptions-item nzTitle="Giá vé">
     <span class="event-details__price">
-      <ng-container *ngIf="event.price > 0; else freeTicket">{{ event.price | currency: 'VND' }}</ng-container>
-      <ng-template #freeTicket>Miễn phí</ng-template>
+      {{ event.price | vnd: 'Miễn phí' }}
     </span>
   </nz-descriptions-item>
   <nz-descriptions-item nzTitle="Mã sự kiện"><code>{{ event.id }}</code></nz-descriptions-item>

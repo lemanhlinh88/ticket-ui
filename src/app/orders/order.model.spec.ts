@@ -1,4 +1,4 @@
-import { Order, formatVnd, totalAmount, totalQuantity } from './order.model';
+import { Order, totalAmount, totalQuantity } from './order.model';
 
 const ORDER: Order = {
   id: 'order-1',
@@ -34,9 +34,5 @@ describe('order model helpers', () => {
 
     expect(totalQuantity(free)).toBe(4);
     expect(totalAmount(free)).toBe(0);
-  });
-
-  it('should format money in Vietnamese style with the dong sign', () => {
-    expect(formatVnd(1600000)).toMatch(/^1[.  ]600[.  ]000 ₫$/);
   });
 });

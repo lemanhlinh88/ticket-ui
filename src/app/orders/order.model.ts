@@ -38,8 +38,3 @@ export function totalQuantity(order: Order): number {
 export function totalAmount(order: Order): number {
   return order.lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
 }
-
-/** Hiện tiền kiểu Việt Nam: 1.600.000 ₫. F10 sẽ thay bằng pipe dùng chung. */
-export function formatVnd(amount: number): string {
-  return `${amount.toLocaleString('vi-VN')} ₫`;
-}
