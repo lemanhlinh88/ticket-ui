@@ -24,6 +24,11 @@ const routes: Routes = [
         path: 'orders',
         loadChildren: () => import('./orders/orders.module').then(module => module.OrdersModule)
       },
+      {
+        // Báo cáo dùng ag-grid enterprise nên tách chunk riêng, chỉ tải khi mở.
+        path: 'reports',
+        loadChildren: () => import('./reports/reports.module').then(module => module.ReportsModule)
+      },
       comingSoonRoute('surveys', 'Khảo sát', 'F26'),
       comingSoonRoute('approvals', 'Duyệt sự kiện', 'F28'),
       comingSoonRoute('users', 'Người dùng', 'F14'),

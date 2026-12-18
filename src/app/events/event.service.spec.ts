@@ -2,6 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AlainThemeModule } from '@delon/theme';
 
+import { EventPage } from './event-page.model';
 import { EVENTS_API_URL, EventService } from './event.service';
 import { TicketEvent } from './ticket-event.model';
 
@@ -92,5 +93,23 @@ describe('EventService', () => {
     httpMock.expectOne(EVENTS_API_URL).flush(EVENTS);
     tick();
     expect(http.loading).toBeFalse();
+  }));
+
+  it('should get a page with only the fields that have a value', fakeAsync(() => {
+    let received: EventPage | undefined;
+
+    service.getPage({ skip: 5, take: 5, sortBy: 'price', descending: true, name: undefined, venue: 'Hà Nội' }).subscribe(page => (received = page));
+    tick();
+    const request = httpMock.expectOne(req => req.url === `${EVENTS_API_URL}/paged`);
+    request.flush({ items: EVENTS, total: 9 });
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('skip')).toBe('5');
+    expect(request.request.params.get('take')).toBe('5');
+    expect(request.request.params.get('sortBy')).toBe('price');
+    expect(request.request.params.get('descending')).toBe('true');
+    expect(request.request.params.get('venue')).toBe('Hà Nội');
+    expect(request.request.params.has('name')).toBeFalse();
+    expect(received).toEqual({ items: EVENTS, total: 9 });
   }));
 });

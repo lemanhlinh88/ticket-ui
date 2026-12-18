@@ -29,11 +29,13 @@ export const MAIN_MENU: Menu[] = [
         icon: 'anticon-schedule',
         children: [
           { text: 'Danh sách', link: '/events' },
+          { text: 'Quản lý', link: '/events/manage' },
           { text: 'Lịch sự kiện', link: '/events/calendar' },
           { text: 'Bản đồ địa điểm', link: '/events/map' }
         ]
       },
       { text: 'Đơn hàng', icon: 'anticon-shopping', link: '/orders/list' },
+      { text: 'Doanh thu', icon: 'anticon-bar-chart', link: '/reports/revenue' },
       { text: 'Khảo sát', icon: 'anticon-form', link: '/surveys' },
       { text: 'Duyệt sự kiện', icon: 'anticon-audit', link: '/approvals' }
     ]

@@ -10,6 +10,11 @@ import { EventListComponent } from './event-list/event-list.component';
  */
 const routes: Routes = [
   { path: '', title: 'Danh sách sự kiện', component: EventListComponent },
+  {
+    // Lazy-load riêng để chunk ag-grid không dính vào trang danh sách.
+    path: 'manage',
+    loadChildren: () => import('./manage/event-manage.module').then(module => module.EventManageModule)
+  },
   comingSoonRoute('calendar', 'Lịch sự kiện', 'F24'),
   comingSoonRoute('map', 'Bản đồ địa điểm', 'F25')
 ];
