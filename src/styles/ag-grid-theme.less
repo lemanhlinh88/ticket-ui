@@ -1,0 +1,21 @@
+// ============================================================================
+// Style ag-grid (F11).
+// Nạp ở styles.less (cộng khoảng 190 KB CSS thô, khoảng 20 KB khi nén), nên ngân sách "initial" trong angular.json được nâng.
+// Muốn CSS chỉ tải ở trang bảng thì phải tách thành file riêng nạp theo yêu cầu; để dành cho F33 (phân tích bundle).
+// Gồm hai phần:
+// - ag-grid.css: bố cục lõi của bảng (bắt buộc).
+// - ag-theme-alpine.css: giao diện "alpine"; thẻ chứa bảng phải có class `ag-theme-alpine`.
+// Dùng gói gộp (ag-grid-community) nên đường dẫn là `ag-grid-community/styles/...`; dấu ~ bảo css-loader tìm trong node_modules.
+// Không trộn với gói kiểu module (@ag-grid-community/*), xem phần "Đối chiếu" trong docs/KE-HOACH.md.
+// ============================================================================
+@import (css) '~ag-grid-community/styles/ag-grid.css';
+@import (css) '~ag-grid-community/styles/ag-theme-alpine.css';
+
+// Biến của theme alpine, khớp màu và font của app (xem theme.less).
+.ag-theme-alpine {
+  --ag-alpine-active-color: #1abb9c; // = --color-primary
+  --ag-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; // = --font-family
+  --ag-font-size: 14px;
+  --ag-border-color: #e5e7eb; // = --color-border
+  --ag-header-background-color: #f9fafb;
+}

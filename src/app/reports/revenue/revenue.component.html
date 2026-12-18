@@ -1,0 +1,40 @@
+<page-header></page-header>
+
+<ng-container *ngIf="state$ | async as state">
+  <nz-alert
+    *ngIf="state.status === 'error'"
+    class="revenue__error"
+    nzType="error"
+    nzShowIcon
+    nzMessage="Không tải được dữ liệu doanh thu."
+    nzDescription="Kiểm tra API đơn hàng (chạy npm run start:mock nếu backend chưa có) rồi tải lại trang."
+  ></nz-alert>
+
+  <nz-card>
+    <div class="revenue__toolbar">
+      <nz-radio-group class="revenue__mode" [(ngModel)]="mode" nzButtonStyle="solid" aria-label="Kiểu xem doanh thu">
+        <label nz-radio-button nzValue="group">Nhóm theo sự kiện</label>
+        <label nz-radio-button nzValue="pivot">Pivot theo trạng thái</label>
+      </nz-radio-group>
+      <span class="revenue__hint">Đơn đã hủy không tính vào doanh thu.</span>
+    </div>
+
+    <!--
+      Client-side row model (mặc định): dữ liệu nằm trong trình duyệt.
+      pivotMode bật/tắt pivot; sideBar (thanh bên, mở bằng nút "Cột" bên phải) cho kéo thả cột để đổi cách nhóm (tính năng enterprise).
+    -->
+    <ag-grid-angular
+      class="ag-theme-alpine revenue__grid"
+      [rowData]="state.rows"
+      [loadingOverlayComponentParams]="{ loadingMessage: 'Đang tải…' }"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [autoGroupColumnDef]="autoGroupColumnDef"
+      [pivotMode]="isPivot"
+      [sideBar]="sideBar"
+      [localeText]="localeText"
+      [suppressAggFuncInHeader]="true"
+      [suppressCellFocus]="true"
+    ></ag-grid-angular>
+  </nz-card>
+</ng-container>

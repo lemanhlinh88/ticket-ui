@@ -3,6 +3,7 @@ import { _HttpClient } from '@delon/theme';
 import { Observable } from 'rxjs';
 
 import { CreateEventRequest } from './create-event-request.model';
+import { EventPage, EventPageQuery } from './event-page.model';
 import { TicketEvent } from './ticket-event.model';
 
 /** Đường dẫn API sự kiện. Khi chạy `npm start`, proxy.conf.js chuyển /api sang ticket-api (cổng 5180). */
@@ -30,6 +31,15 @@ export class EventService {
   getEvents(search = ''): Observable<TicketEvent[]> {
     const keyword = search.trim();
     return this.http.get<TicketEvent[]>(EVENTS_API_URL, keyword ? { search: keyword } : undefined);
+  }
+
+  /**
+   * Lấy một trang sự kiện, lọc và sắp xếp ở server (trang quản lý dùng ag-grid, xem manage/).
+   * Chỉ gửi những trường có giá trị, để không phụ thuộc cấu hình `nullValueHandling` của _HttpClient.
+   */
+  getPage(query: EventPageQuery): Observable<EventPage> {
+    const params = Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null));
+    return this.http.get<EventPage>(`${EVENTS_API_URL}/paged`, params);
   }
 
   /** Tạo sự kiện mới. API trả 201 kèm sự kiện vừa tạo (có id do server sinh). */

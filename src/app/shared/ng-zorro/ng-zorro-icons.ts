@@ -2,6 +2,7 @@ import { IconDefinition } from '@ant-design/icons-angular';
 import {
   AppstoreOutline,
   AuditOutline,
+  BarChartOutline,
   BellOutline,
   BgColorsOutline,
   CalendarOutline,
@@ -36,6 +37,7 @@ export const APP_ICONS: IconDefinition[] = [
   DashboardOutline,
   ScheduleOutline,
   ShoppingOutline,
+  BarChartOutline,
   FormOutline,
   AuditOutline,
   TeamOutline,

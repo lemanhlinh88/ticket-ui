@@ -1,0 +1,34 @@
+<page-header></page-header>
+
+<nz-alert
+  *ngIf="loadError"
+  class="event-manage__error"
+  nzType="error"
+  nzShowIcon
+  nzMessage="Không tải được danh sách sự kiện."
+  nzDescription="Kiểm tra API sự kiện rồi bấm Thử lại."
+  [nzAction]="retryAction"
+></nz-alert>
+<ng-template #retryAction>
+  <button nz-button nzSize="small" nzDanger type="button" class="event-manage__retry" (click)="reload()">Thử lại</button>
+</ng-template>
+
+<nz-card>
+  <!--
+    rowModelType="infinite": ag-grid không giữ cả danh sách mà hỏi datasource từng khối dòng.
+    cacheBlockSize = pageSize nên mỗi trang là đúng một lần gọi API.
+  -->
+  <ag-grid-angular
+    class="ag-theme-alpine event-manage__grid"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [rowModelType]="'infinite'"
+    [datasource]="datasource"
+    [cacheBlockSize]="pageSize"
+    [pagination]="true"
+    [paginationPageSize]="pageSize"
+    [localeText]="localeText"
+    [suppressCellFocus]="true"
+    (gridReady)="onGridReady($event)"
+  ></ag-grid-angular>
+</nz-card>
