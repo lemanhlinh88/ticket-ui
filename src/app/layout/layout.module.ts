@@ -11,15 +11,16 @@ import { CartModule } from '../cart/cart.module';
 import { SharedModule } from '../shared/shared.module';
 import { LayoutBasicComponent } from './basic/layout-basic.component';
 import { HeaderCartComponent } from './widgets/header-cart.component';
+import { HeaderFullscreenComponent } from './widgets/header-fullscreen.component';
 import { HeaderUserComponent } from './widgets/header-user.component';
 
 /**
  * Khung trang quản trị (giống thư mục layout/ của ng-alain).
  * - basic/: khung chính, bọc layout-default của @delon/theme.
- * - widgets/: các ô nhỏ trên header (giỏ vé, người dùng).
+ * - widgets/: các ô nhỏ trên header (giỏ vé, toàn màn hình, người dùng).
  */
 @NgModule({
-  declarations: [LayoutBasicComponent, HeaderCartComponent, HeaderUserComponent],
+  declarations: [LayoutBasicComponent, HeaderCartComponent, HeaderFullscreenComponent, HeaderUserComponent],
   imports: [
     CommonModule,
     RouterModule,

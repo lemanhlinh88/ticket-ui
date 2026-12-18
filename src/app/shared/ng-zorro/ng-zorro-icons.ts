@@ -11,6 +11,8 @@ import {
   EnvironmentOutline,
   EyeOutline,
   FormOutline,
+  FullscreenExitOutline,
+  FullscreenOutline,
   LogoutOutline,
   MenuFoldOutline,
   MenuUnfoldOutline,
@@ -46,6 +48,8 @@ export const APP_ICONS: IconDefinition[] = [
   MenuFoldOutline,
   MenuUnfoldOutline,
   BellOutline,
+  FullscreenOutline,
+  FullscreenExitOutline,
   UserOutline,
   LogoutOutline,
   // Trang sự kiện, giỏ vé

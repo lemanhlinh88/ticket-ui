@@ -3,7 +3,10 @@
   Mỗi <layout-default-header-item> là một ô trên header; direction chọn vị trí left / middle / right,
   hidden="mobile" thì ẩn trên điện thoại. Nút thu gọn menu (☰) layout-default tự thêm.
 -->
-<layout-default [options]="options" [asideUser]="asideUser" [content]="content">
+<!--
+  appPerfectScrollbar psTarget: vùng cuộn của sidebar (do layout-default vẽ) dùng thanh cuộn mượt perfect-scrollbar.
+-->
+<layout-default [options]="options" [asideUser]="asideUser" [content]="content" appPerfectScrollbar psTarget=".alain-default__aside-inner">
   <layout-default-header-item direction="middle">
     <!-- Ô tìm kiếm chung, hiện chỉ là giao diện. Tìm sự kiện nằm ở trang danh sách sự kiện. -->
     <nz-input-group class="layout-basic__search" [nzPrefix]="searchIcon">
@@ -14,6 +17,10 @@
 
   <layout-default-header-item direction="right">
     <header-cart></header-cart>
+  </layout-default-header-item>
+
+  <layout-default-header-item direction="right" hidden="mobile">
+    <header-fullscreen></header-fullscreen>
   </layout-default-header-item>
 
   <layout-default-header-item direction="right" hidden="mobile">

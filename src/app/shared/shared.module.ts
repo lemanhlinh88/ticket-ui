@@ -9,6 +9,7 @@ import { CountdownPipe } from './format/countdown.pipe';
 import { DateTimePipe } from './format/date-time.pipe';
 import { VndPipe } from './format/vnd.pipe';
 import { IconComponent } from './icon/icon.component';
+import { PerfectScrollbarDirective } from './scrollbar/perfect-scrollbar.directive';
 import { APP_ICONS } from './ng-zorro/ng-zorro-icons';
 import { SHARED_ZORRO_MODULES } from './ng-zorro/shared-zorro';
 import { ButtonComponent } from './ui/button/button.component';
@@ -30,6 +31,9 @@ const SHARED_COMPONENTS = [
 /** Pipe định dạng dùng chung: `vnd` (tiền), `dateTime` (ngày giờ, dayjs), `countdown` (còn bao lâu). */
 const SHARED_PIPES = [VndPipe, DateTimePipe, CountdownPipe];
 
+/** Directive dùng chung: `appPerfectScrollbar` (thanh cuộn mượt, perfect-scrollbar). */
+const SHARED_DIRECTIVES = [PerfectScrollbarDirective];
+
 /**
  * Bộ component giao diện dùng chung. Module nào cần thì import SharedModule.
  * - Component tự viết (app-button, app-card…) đọc giao diện từ src/styles/tokens.less.
@@ -39,10 +43,10 @@ const SHARED_PIPES = [VndPipe, DateTimePipe, CountdownPipe];
  * - Component @delon/abc dùng chung (page-header) được export qua SHARED_DELON_MODULES.
  */
 @NgModule({
-  declarations: [...SHARED_COMPONENTS, ...SHARED_PIPES],
+  declarations: [...SHARED_COMPONENTS, ...SHARED_PIPES, ...SHARED_DIRECTIVES],
   imports: [CommonModule, ...SHARED_ZORRO_MODULES, ...SHARED_DELON_MODULES],
   // Export cả CommonModule (*ngIf, async…) để module do schematic sinh ra chỉ cần import SharedModule.
-  exports: [CommonModule, ...SHARED_COMPONENTS, ...SHARED_PIPES, ...SHARED_ZORRO_MODULES, ...SHARED_DELON_MODULES],
+  exports: [CommonModule, ...SHARED_COMPONENTS, ...SHARED_PIPES, ...SHARED_DIRECTIVES, ...SHARED_ZORRO_MODULES, ...SHARED_DELON_MODULES],
   providers: [
     // Chữ có sẵn của ng-zorro (nút "Hôm nay" trong lịch, "Không có dữ liệu"…) bằng tiếng Việt.
     { provide: NZ_I18N, useValue: vi_VN },

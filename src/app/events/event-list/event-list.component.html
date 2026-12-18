@@ -78,7 +78,7 @@
 
     <ng-container *ngIf="state.status === 'loaded'">
       <ng-container *ngIf="state.events.length > 0; else emptyList">
-        <div class="event-list__grid" *ngIf="viewMode === 'cards'; else eventTable">
+        <div class="event-list__grid" *ngIf="viewMode === 'cards'; else eventTable" [@cardsStagger]="state.events">
           <app-event-card
             *ngFor="let event of state.events; trackBy: trackById"
             [event]="event"
