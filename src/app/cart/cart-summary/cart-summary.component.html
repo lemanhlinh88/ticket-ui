@@ -11,8 +11,8 @@
   ></nz-empty>
 
   <ng-template #cartItems>
-    <ul class="cart-summary__items">
-      <li class="cart-summary__item" *ngFor="let item of cart.items; trackBy: trackByEventId">
+    <ul class="cart-summary__items" appPerfectScrollbar>
+      <li class="cart-summary__item" *ngFor="let item of cart.items; trackBy: trackByEventId" @itemEnterLeave>
         <div class="cart-summary__info">
           <strong class="cart-summary__name">{{ item.eventName }}</strong>
           <span class="cart-summary__meta">

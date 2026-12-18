@@ -5,6 +5,9 @@
   }
 
   &__items {
+    // Giỏ dài thì cuộn trong khung này bằng perfect-scrollbar (appPerfectScrollbar), không kéo dài cả modal.
+    position: relative;
+    max-height: 320px;
     margin: 0;
     padding: 0;
     list-style: none;

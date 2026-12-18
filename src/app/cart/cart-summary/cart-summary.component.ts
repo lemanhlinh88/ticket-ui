@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { combineLatest } from 'rxjs';
 
+import { itemEnterLeave } from '../../shared/animations/animations';
 import { CartItem } from '../cart-item.model';
 import { CartStore, MAX_TICKETS_PER_EVENT } from '../cart.store';
 
@@ -13,7 +14,8 @@ import { CartStore, MAX_TICKETS_PER_EVENT } from '../cart.store';
   selector: 'app-cart-summary',
   templateUrl: './cart-summary.component.html',
   styleUrls: ['./cart-summary.component.less'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  animations: [itemEnterLeave]
 })
 export class CartSummaryComponent {
   private readonly cartStore = inject(CartStore);

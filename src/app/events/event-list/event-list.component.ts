@@ -14,6 +14,7 @@ import {
 } from 'rxjs';
 
 import { CartStore, MAX_TICKETS_PER_EVENT } from '../../cart/cart.store';
+import { cardsStagger } from '../../shared/animations/animations';
 import { EventService } from '../event.service';
 import { TicketEvent } from '../ticket-event.model';
 
@@ -38,7 +39,8 @@ export interface EventListState {
 @Component({
   selector: 'app-event-list',
   templateUrl: './event-list.component.html',
-  styleUrls: ['./event-list.component.less']
+  styleUrls: ['./event-list.component.less'],
+  animations: [cardsStagger]
 })
 export class EventListComponent {
   private readonly eventService = inject(EventService);

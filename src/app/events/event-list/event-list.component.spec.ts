@@ -186,10 +186,12 @@ describe('EventListComponent', () => {
     expect(element.querySelector('.event-list__table')).toBeNull();
   });
 
-  it('should show one table row per event in table view', () => {
+  it('should show one table row per event in table view', async () => {
     fixture.detectChanges();
 
     showTable();
+    // Lưới thẻ có animation gắn trên phần tử nên Angular gỡ nó khỏi DOM sau khi animation xả xong.
+    await fixture.whenStable();
 
     const names = Array.from(element.querySelectorAll('.event-table__name')).map(name => name.textContent?.trim());
     expect(names).toEqual(EVENTS.map(event => event.name));
